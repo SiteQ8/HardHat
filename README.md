@@ -272,6 +272,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
+## Demo data
+
+The audit output on the [project page](https://siteq8.github.io/HardHat/) is a hardcoded sample that only shows how the tool works. Every brand, domain and organisation in it is fictional.
+
+---
+
 ## Disclaimer
 
 HardHat modifies system configuration files when run with `--fix`. **Always**:
