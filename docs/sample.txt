@@ -1,0 +1,168 @@
+
+  HardHat 2.1.0, hardening checks for Red Hat Enterprise Linux
+
+  [INFO] Release: 9
+  [INFO] Mode: audit, nothing is changed
+
+1. Filesystem, CIS 1.1
+  [PASS] CIS 1.1.1: Filesystem 'cramfs' is not loaded
+  [PASS] CIS 1.1.1: Filesystem 'freevxfs' is not loaded
+  [PASS] CIS 1.1.1: Filesystem 'jffs2' is not loaded
+  [PASS] CIS 1.1.1: Filesystem 'hfs' is not loaded
+  [PASS] CIS 1.1.1: Filesystem 'hfsplus' is not loaded
+  [PASS] CIS 1.1.1: Filesystem 'squashfs' is not loaded
+  [PASS] CIS 1.1.1: Filesystem 'udf' is not loaded
+  [SKIP] CIS 1.1.1: Filesystem 'vfat' is needed by the EFI partition
+  [FAIL] CIS 1.1.1: Filesystem 'usb-storage' is loaded
+  [PASS] CIS 1.1.2: /tmp is a separate partition
+  [PASS] CIS 1.1.3: /tmp has nodev option
+  [PASS] CIS 1.1.4: /tmp has nosuid option
+  [FAIL] CIS 1.1.5: /tmp missing noexec option
+  [WARN] CIS 1.1.x: /var is not a separate partition
+  [WARN] CIS 1.1.x: /var/tmp is not a separate partition
+  [WARN] CIS 1.1.x: /var/log is not a separate partition
+  [WARN] CIS 1.1.x: /var/log/audit is not a separate partition
+  [PASS] CIS 1.1.x: /home is a separate partition
+  [PASS] CIS 1.1.21: Sticky bit set on all world-writable dirs
+
+2. Packages, CIS 1.2 to 1.3
+  [PASS] CIS 1.2.1: GPG keys are configured for package manager
+  [PASS] CIS 1.2.2: gpgcheck is globally enabled
+  [WARN] CIS 1.2.3: 2 package updates available
+  [FAIL] CIS 1.3.1: AIDE is not installed
+
+3. Boot and processes, CIS 1.4 to 1.5
+  [FAIL] CIS 1.4.1: GRUB2 bootloader password is not set
+  [FAIL] CIS 1.4.2: GRUB config permissions too open: 644
+  [FAIL] CIS 1.5.1: Core dumps are not restricted
+  [PASS] CIS 1.5.3: ASLR is fully enabled (2)
+
+4. SELinux, CIS 1.6
+  [PASS] CIS 1.6.1.1: SELinux is installed
+  [PASS] CIS 1.6.1.2: SELinux not disabled in bootloader
+  [PASS] CIS 1.6.1.3: SELinux policy: targeted
+  [WARN] CIS 1.6.1.4: SELinux mode: Permissive (should be Enforcing)
+  [PASS] CIS 1.6.1.6: No unconfined services running
+
+5. Network, CIS 3.1 to 3.5
+  [FAIL] CIS 3.x: net.ipv4.conf.all.accept_redirects = 1 (expected: 0)
+  [PASS] CIS 3.x: net.ipv4.conf.all.accept_source_route = 0
+  [FAIL] CIS 3.x: net.ipv4.conf.all.log_martians = 0 (expected: 1)
+  [PASS] CIS 3.x: net.ipv4.conf.all.rp_filter = 1
+  [FAIL] CIS 3.x: net.ipv4.conf.all.secure_redirects = 1 (expected: 0)
+  [FAIL] CIS 3.x: net.ipv4.conf.all.send_redirects = 1 (expected: 0)
+  [FAIL] CIS 3.x: net.ipv4.conf.default.accept_redirects = 1 (expected: 0)
+  [PASS] CIS 3.x: net.ipv4.conf.default.accept_source_route = 0
+  [FAIL] CIS 3.x: net.ipv4.conf.default.log_martians = 0 (expected: 1)
+  [PASS] CIS 3.x: net.ipv4.conf.default.rp_filter = 1
+  [FAIL] CIS 3.x: net.ipv4.conf.default.secure_redirects = 1 (expected: 0)
+  [FAIL] CIS 3.x: net.ipv4.conf.default.send_redirects = 1 (expected: 0)
+  [PASS] CIS 3.x: net.ipv4.icmp_echo_ignore_broadcasts = 1
+  [PASS] CIS 3.x: net.ipv4.icmp_ignore_bogus_error_responses = 1
+  [PASS] CIS 3.x: net.ipv4.ip_forward = 0
+  [PASS] CIS 3.x: net.ipv4.tcp_syncookies = 1
+  [FAIL] CIS 3.x: net.ipv6.conf.all.accept_ra = 1 (expected: 0)
+  [FAIL] CIS 3.x: net.ipv6.conf.all.accept_redirects = 1 (expected: 0)
+  [FAIL] CIS 3.x: net.ipv6.conf.default.accept_ra = 1 (expected: 0)
+  [FAIL] CIS 3.x: net.ipv6.conf.default.accept_redirects = 1 (expected: 0)
+  [PASS] CIS 3.4.1: firewalld is active
+  [PASS] CIS 3.1.2: Wireless interfaces are disabled
+  [PASS] CIS 3.5.x: Protocol 'dccp' is not loaded
+  [PASS] CIS 3.5.x: Protocol 'sctp' is not loaded
+  [PASS] CIS 3.5.x: Protocol 'rds' is not loaded
+  [PASS] CIS 3.5.x: Protocol 'tipc' is not loaded
+
+6. SSH server, CIS 5.2
+  [FAIL] CIS 5.2.x: SSH AllowTcpForwarding = 'not set' (expected: no)
+  [FAIL] CIS 5.2.x: SSH Banner = 'none' (expected: /etc/issue.net)
+  [FAIL] CIS 5.2.x: SSH ClientAliveCountMax = 'not set' (expected: 3)
+  [FAIL] CIS 5.2.x: SSH ClientAliveInterval = 'not set' (expected: 300)
+  [FAIL] CIS 5.2.x: SSH HostbasedAuthentication = 'not set' (expected: no)
+  [FAIL] CIS 5.2.x: SSH IgnoreRhosts = 'not set' (expected: yes)
+  [FAIL] CIS 5.2.x: SSH LogLevel = 'not set' (expected: INFO)
+  [FAIL] CIS 5.2.x: SSH LoginGraceTime = 'not set' (expected: 60)
+  [FAIL] CIS 5.2.x: SSH MaxAuthTries = '6' (expected: 4)
+  [FAIL] CIS 5.2.x: SSH MaxSessions = 'not set' (expected: 10)
+  [FAIL] CIS 5.2.x: SSH MaxStartups = 'not set' (expected: 10:30:60)
+  [FAIL] CIS 5.2.x: SSH PermitEmptyPasswords = 'not set' (expected: no)
+  [FAIL] CIS 5.2.x: SSH PermitRootLogin = 'yes' (expected: no)
+  [FAIL] CIS 5.2.x: SSH PermitUserEnvironment = 'not set' (expected: no)
+  [PASS] CIS 5.2.x: SSH UsePAM = yes
+  [FAIL] CIS 5.2.x: SSH X11Forwarding = 'yes' (expected: no)
+  [PASS] CIS 5.2.1: sshd_config permissions: 600
+  [WARN] CIS 5.2.13: SSH Ciphers not explicitly configured
+  [WARN] CIS 5.2.14: SSH MACs not explicitly configured
+
+7. Accounts, CIS 5.3 to 5.6
+  [FAIL] CIS 5.4.1.1: PASS_MAX_DAYS: 99999 (should be 365 or less)
+  [FAIL] CIS 5.4.1.2: PASS_MIN_DAYS: 0 (should be 1 or more)
+  [PASS] CIS 5.4.1.3: PASS_WARN_AGE: 7
+  [FAIL] CIS 5.4.2: System accounts with login shell: backup
+  [PASS] CIS 5.4.3: Default group for root is GID 0
+  [FAIL] CIS 5.4.4: Default umask: 002 (should be 027 or 077)
+  [WARN] CIS 5.5.2: /etc/securetty not found
+  [WARN] CIS 5.6: su access not restricted to wheel group
+  [PASS] NIST: Only root has UID 0
+  [PASS] NIST: No accounts with empty passwords
+
+8. Audit and logging, CIS 4.1 to 4.2
+  [PASS] CIS 4.1.1.1: auditd is installed
+  [PASS] CIS 4.1.1.2: auditd is enabled
+  [WARN] CIS 4.1.3+: HardHat audit rules not yet deployed
+  [PASS] CIS 4.2.1: rsyslog is installed and active
+  [WARN] CIS 4.2.1.4: 2 log files with loose permissions
+
+9. Services, CIS 2.1 to 2.2
+  [PASS] CIS 2.x: Service 'autofs' is not running
+  [FAIL] CIS 2.x: Service 'avahi-daemon' is running (should be disabled)
+  [FAIL] CIS 2.x: Service 'cups' is running (should be disabled)
+  [PASS] CIS 2.x: Service 'dhcpd' is not running
+  [PASS] CIS 2.x: Service 'dovecot' is not running
+  [PASS] CIS 2.x: Service 'httpd' is not running
+  [PASS] CIS 2.x: Service 'named' is not running
+  [PASS] CIS 2.x: Service 'nfs-server' is not running
+  [FAIL] CIS 2.x: Service 'rpcbind' is running (should be disabled)
+  [PASS] CIS 2.x: Service 'slapd' is not running
+  [PASS] CIS 2.x: Service 'smb' is not running
+  [PASS] CIS 2.x: Service 'squid' is not running
+  [PASS] CIS 2.x: Service 'snmpd' is not running
+  [PASS] CIS 2.x: Service 'vsftpd' is not running
+  [PASS] CIS 2.x: Service 'xinetd' is not running
+  [PASS] CIS 2.x: Service 'ypserv' is not running
+  [PASS] CIS 2.x: Service 'telnet.socket' is not running
+  [PASS] CIS 2.x: Service 'rsh.socket' is not running
+  [PASS] CIS 2.x: Service 'rlogin.socket' is not running
+  [PASS] CIS 2.x: Service 'rexec.socket' is not running
+  [PASS] CIS 2.x: Service 'tftp.socket' is not running
+  [PASS] CIS 2.2.1.1: Time synchronization is active
+
+10. File permissions, CIS 6.1 to 6.2
+  [PASS] CIS 6.1.x: /etc/group permissions: 644
+  [PASS] CIS 6.1.x: /etc/group- permissions: 644
+  [PASS] CIS 6.1.x: /etc/gshadow permissions: 0
+  [FAIL] CIS 6.1.x: /etc/gshadow- permissions: 640 (expected: 000)
+  [PASS] CIS 6.1.x: /etc/passwd permissions: 644
+  [PASS] CIS 6.1.x: /etc/passwd- permissions: 644
+  [PASS] CIS 6.1.x: /etc/shadow permissions: 0
+  [PASS] CIS 6.1.x: /etc/shadow- permissions: 0
+  [PASS] CIS 6.1.10: No world-writable files found
+  [PASS] CIS 6.1.11: No unowned files found
+  [INFO] Files with SUID or SGID: 0, look for any you do not know
+
+11. Login banners, CIS 1.7
+  [FAIL] CIS 1.7.x: /etc/motd is missing or empty
+  [PASS] CIS 1.7.x: /etc/issue exists and is not empty
+  [WARN] CIS 1.7.x: /etc/issue names the operating system
+  [PASS] CIS 1.7.x: /etc/issue.net exists and is not empty
+  [WARN] CIS 1.7.x: /etc/issue.net names the operating system
+
+Summary
+  Passed    72
+  Failed    42
+  Warnings  14
+  Skipped   1
+  Checks    129, of which 55% passed
+
+  Log     /var/log/hardhat/hardhat-20261222-090000.log
+  Report  /var/log/hardhat/hardhat-report-20261222-090000.html
+

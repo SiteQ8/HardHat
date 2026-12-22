@@ -1,305 +1,160 @@
-<div align="center">
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="HardHat">
+  </picture>
+</p>
+<!-- /logo -->
 
-<img src="docs/screenshots/banner.svg" width="100%" alt="HardHat Banner"/>
+# HardHat
 
-<br>
+HardHat checks how hardened a Red Hat server is and, when you let it, hardens it. It is
+one Bash script for Red Hat Enterprise Linux 8 and 9, CentOS Stream, Rocky Linux and
+AlmaLinux. It makes 127 checks from the CIS Benchmark in eleven modules, prints each
+result with the section it comes from, and writes a log and an HTML report.
 
-[![Version](https://img.shields.io/badge/version-2.0-ee0000?style=flat-square)]()
-[![License](https://img.shields.io/badge/license-MIT-ee0000?style=flat-square)](LICENSE)
-[![RHEL](https://img.shields.io/badge/RHEL-8%20%7C%209-ef4444?style=flat-square)]()
-[![CIS](https://img.shields.io/badge/CIS_Benchmark-aligned-cc0000?style=flat-square)]()
-[![NIST](https://img.shields.io/badge/NIST_800--53-aligned-ee0000?style=flat-square)]()
-[![DISA STIG](https://img.shields.io/badge/DISA_STIG-aligned-cc0000?style=flat-square)]()
-[![Bash](https://img.shields.io/badge/pure-Bash-1a0000?style=flat-square&logo=gnu-bash&logoColor=white)]()
-[![Checks](https://img.shields.io/badge/checks-100+-ee0000?style=flat-square)]()
+**See an audit, module by module: https://siteq8.github.io/HardHat/**
 
-**The only tool you need to harden your Red Hat environment.**
-
-[Quick Start](#-quick-start) · [Modules](#-modules) · [Usage](#-usage) · [Standards](#-standards) · [Contributing](#-contributing)
-
-</div>
-
----
-
-## What is HardHat?
-
-HardHat is a **comprehensive, open-source Bash tool** for hardening Red Hat Enterprise Linux (RHEL), CentOS, Rocky Linux, and AlmaLinux. It performs **100+ security checks** across 11 modules, aligned to CIS Benchmark, NIST 800-53, and DISA STIG standards.
-
-```
-One script. 11 modules. 100+ checks. Your Red Hat — secured.
-```
-
-### Why HardHat?
-
-- **Single script**: no dependencies, no agents, no frameworks. Just Bash.
-- **Audit + Fix**: find gaps AND remediate them automatically
-- **Auto-backup**: every config change is backed up before modification
-- **HTML reports**: professional reports for compliance evidence
-- **Modular**: run all checks or target specific modules
-- **CIS/NIST/STIG**: mapped to industry standards with control IDs
-- **RHEL 8 & 9**: tested on RHEL, CentOS Stream, Rocky, Alma
-
----
-
-## Quick Start
+## Run it
 
 ```bash
-# Clone
 git clone https://github.com/SiteQ8/HardHat.git
 cd HardHat
 
-# Audit only (no changes)
-sudo ./hardhat.sh --audit
-
-# Audit + auto-fix
-sudo ./hardhat.sh --fix
-
-# Dry run (show what would change)
-sudo ./hardhat.sh --dry-run
-
-# Specific modules only
-sudo ./hardhat.sh --module ssh,network,selinux
-
-# CIS Level 2 profile
-sudo ./hardhat.sh --fix --profile level2
+sudo ./hardhat.sh --audit                       # report, change nothing
+sudo ./hardhat.sh --dry-run                     # report, and mark what --fix would change
+sudo ./hardhat.sh --fix --module ssh,accounts   # change these two modules
 ```
 
-### One-Liner Install & Run
+**Always name a mode. With none, the script runs as `--fix`.** Read it before you run it
+as root, and try `--fix` on a test machine first.
 
-```bash
-curl -sL https://raw.githubusercontent.com/SiteQ8/HardHat/main/hardhat.sh | sudo bash -s -- --audit
-```
+| Option | What it does |
+| --- | --- |
+| `--audit` | Reports only |
+| `--dry-run` | Reports, and says after each finding whether `--fix` would change it |
+| `--fix` | Reports and changes what can be changed |
+| `--module LIST` | Runs only these modules, separated by commas |
+| `--profile NAME` | A label for the report: `level1`, `level2` or `stig`. The checks stay the same |
+| `--version`, `--help` | |
 
----
-
-## Modules
-
-HardHat includes **11 hardening modules** covering every critical area:
-
-| # | Module | CIS Section | Checks | What It Does |
-|---|--------|-------------|--------|-------------|
-| 1 | **Filesystem** | CIS 1.1 | 15+ | Disable unused FS (cramfs, squashfs, udf), /tmp partitioning, mount options (nodev, nosuid, noexec), sticky bit enforcement |
-| 2 | **Packages** | CIS 1.2-1.3 | 4 | GPG keys, gpgcheck enforcement, pending updates audit, AIDE file integrity installation |
-| 3 | **Boot** | CIS 1.4-1.5 | 4 | GRUB2 bootloader password, config permissions, core dump restriction, ASLR enforcement |
-| 4 | **SELinux** | CIS 1.6 | 5 | SELinux installed, not disabled in bootloader, targeted policy, Enforcing mode, unconfined services audit |
-| 5 | **Network** | CIS 3.1-3.5 | 25+ | 20 kernel sysctl parameters (IP forwarding, redirects, source routing, SYN cookies, martians, ICMP), firewall status, wireless, uncommon protocols |
-| 6 | **SSH** | CIS 5.2 | 20+ | 17 sshd_config parameters (root login, empty passwords, ciphers, MACs, timeouts, X11, TCP forwarding), key permissions, strong algorithms |
-| 7 | **Accounts** | CIS 5.3-5.6 | 10+ | Password policy (max/min days, warn age), system accounts lockdown, root GID, umask, su restriction, UID 0 audit, empty password detection |
-| 8 | **Logging** | CIS 4.1-4.2 | 8+ | auditd installation/enablement, 10 audit rules (time, hostname, identity, sudo, logins, SELinux, audit logs), rsyslog, log permissions |
-| 9 | **Services** | CIS 2.1-2.2 | 22+ | Disable 21 unnecessary services (avahi, cups, dhcpd, telnet, rsh, NFS, SNMP, etc.), NTP validation |
-| 10 | **Permissions** | CIS 6.1-6.2 | 12+ | Critical file permissions (/etc/passwd, shadow, group, gshadow), world-writable files, unowned files, SUID/SGID audit |
-| 11 | **Banners** | CIS 1.7 | 4+ | Login warning banners (/etc/motd, /etc/issue, /etc/issue.net), OS information leakage detection |
-
----
-
-## Usage
+The log and the report go to `/var/log/hardhat`:
 
 ```
-Usage: hardhat.sh [OPTIONS]
+6. SSH server, CIS 5.2
+  [FAIL] CIS 5.2.x: SSH PermitRootLogin = 'yes' (expected: no)
+  [PASS] CIS 5.2.x: SSH UsePAM = yes
+  [PASS] CIS 5.2.1: sshd_config permissions: 600
+  [WARN] CIS 5.2.13: SSH Ciphers not explicitly configured
 
-Options:
-  --audit          Audit only (no changes, just report)
-  --fix            Audit + apply fixes (default)
-  --dry-run        Show what would be changed
-  --profile LEVEL  CIS profile: level1, level2, stig (default: level1)
-  --module MOD     Run specific module(s), comma-separated
-  --report         Generate HTML report
-  --version        Show version
-  --help           Show this help
-
-Available Modules:
-  filesystem, packages, boot, selinux, network, ssh,
-  accounts, logging, services, permissions, banners
+Summary
+  Passed    72
+  Failed    42
+  Warnings  14
+  Skipped   1
+  Checks    129, of which 55% passed
 ```
 
-### Examples
+This comes from the invented server in [tests/run.sh](tests/run.sh), and the whole of it
+is in [docs/sample.txt](docs/sample.txt).
 
-```bash
-# Full audit with HTML report
-sudo ./hardhat.sh --audit
+## What it checks
 
-# Fix only SSH and network
-sudo ./hardhat.sh --fix --module ssh,network
+| Module | Checks | What it looks at |
+| --- | --- | --- |
+| `filesystem` | 19 | Unused filesystems and USB storage, `/tmp` and its mount options, separate partitions, the sticky bit |
+| `packages` | 4 | GPG keys, `gpgcheck`, pending updates, AIDE |
+| `boot` | 4 | Boot loader password and permissions, core dumps, address randomisation |
+| `selinux` | 5 | Installed, not switched off at boot, policy, enforcing, unconfined services |
+| `network` | 26 | 20 kernel settings, a running firewall, wireless, four rare protocols |
+| `ssh` | 19 | 16 settings of `sshd_config`, its permissions, ciphers and MACs |
+| `accounts` | 10 | Password age, system accounts with a shell, UID 0, empty passwords, umask, `su` |
+| `logging` | 5 | auditd, audit rules, rsyslog, permissions of the logs |
+| `services` | 22 | 21 services a server seldom needs, and time synchronisation |
+| `permissions` | 10 | The account files and their copies, world writable files, files with no owner |
+| `banners` | 3 | The login banners, with a warning for each one that names the system |
 
-# CIS Level 2 hardening
-sudo ./hardhat.sh --fix --profile level2
+The numbers of the CIS sections move between editions of the benchmark, so match them
+with the edition you are assessed against.
 
-# Dry run everything
-sudo ./hardhat.sh --dry-run
-```
+## What --fix changes
 
-### Output
+| Part | What it does | Think of this first |
+| --- | --- | --- |
+| Kernel modules | Blocks the unused filesystems, USB storage and rare protocols that are loaded | USB disks stop working. `vfat` is left alone on a UEFI machine, because the boot partition needs it |
+| Kernel settings | Sets them now and in `/etc/sysctl.d/99-hardhat.conf` | IP forwarding goes off, and that cuts containers, routers and VPN gateways |
+| SSH | Writes the settings into `sshd_config` | Root login and TCP forwarding go off. Test with `sshd -t` and restart sshd yourself |
+| Services | Stops, disables and masks those that are running | The list holds httpd, named, NFS, Samba and Dovecot. Leave the module out on a server that offers one |
+| SELinux | Moves it from permissive to enforcing | Look for denials in the audit log before you do |
+| Passwords | Sets the age limits in `login.defs` | They apply to accounts made afterwards |
+| Packages and audit | Installs AIDE and auditd if they are missing, turns `gpgcheck` on, loads ten audit rules | Needs a working repository |
+| Files and banners | Sets permissions, and writes a banner where there is none | Old permissions are not kept |
 
-```
-  [PASS] CIS 1.6.1.4 — SELinux mode: Enforcing
-  [FAIL] CIS 5.2.x — SSH PermitRootLogin = 'yes' (expected: no)
-  [WARN] CIS 1.2.3 — 12 package updates available
-  [INFO] Set strong SSH ciphers
+`sshd_config`, `login.defs`, `limits.conf`, `dnf.conf` and the SELinux file are copied to
+`/var/backups/hardhat` before their first change. Services, permissions and kernel
+settings have no copy.
 
-═══════════════════════════════════════════════════
-  HardHat Hardening Summary
-═══════════════════════════════════════════════════
-  PASS:  78
-  FAIL:  15
-  WARN:  8
-  SKIP:  2
-  TOTAL: 103
+## Limits
 
-  Score: 76% — Needs improvement
+- It reads `/etc/ssh/sshd_config` and not the files in `sshd_config.d`.
+- A module or a protocol passes when it is not loaded, which is not the same as blocked.
+- A few checks have no fix: separate partitions, the boot loader password, accounts and
+  the umask are for you to decide.
+- A high score is not a certificate of compliance.
 
-  Log:    /var/log/hardhat/hardhat-20260309-143022.log
-  Report: /var/log/hardhat/hardhat-report-20260309-143022.html
-  Backup: /var/backups/hardhat/20260309-143022
-═══════════════════════════════════════════════════
-```
+Use it only on systems you own or have written permission to test.
 
----
+## Tests
 
-## Reports
+`tests/run.sh` runs the whole script on an invented server made of files and stub
+commands in a temporary folder. It needs no root and touches nothing else.
 
-HardHat generates **HTML reports** automatically with every run:
+To add a check, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see
+[SECURITY.md](SECURITY.md).
 
-- Color-coded results (PASS/FAIL/WARN)
-- System information (hostname, RHEL version, profile)
-- Full audit log
-- Compliance score percentage
-- Timestamp and backup path
+<!-- about -->
+## The author and the book
 
-Reports are saved to `/var/log/hardhat/` for compliance evidence.
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
----
+HardHat is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-## Standards Alignment
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a new edition of the CIS Benchmark or a new Red Hat release comes out the checks are run again, and a setting that changed is corrected in the script and then in the chapter. It adds:
 
-| Standard | Coverage | Description |
-|----------|----------|-------------|
-| **CIS Benchmark RHEL 8/9** | Level 1 + Level 2 | Center for Internet Security, industry gold standard |
-| **NIST SP 800-53** | AC, AU, CM, IA, SC | Access Control, Audit, Config, Auth, System Protection |
-| **DISA STIG** | CAT I, II, III | Defense Information Systems Agency technical guidance |
-| **NIST SP 800-171** | Partial | Protecting CUI in non-federal systems |
-| **PCI DSS v4.0** | Partial | Payment card data protection requirements |
+- Hardening a server image before it goes to the cloud: check it, close it, then approve it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+- The secure settings of a Linux server in eleven parts, from its partitions to its login banner (chapter 11, Security Architecture in Practice)
+- What a control can break on a working server, such as the forwarding that containers need (chapter 20, Offensive Security and Assurance)
 
----
+The [About page](https://siteq8.github.io/HardHat/about/) shows where each of these lands in the book.
 
-## What Gets Hardened
+<br clear="both">
 
-### Kernel & Filesystem
-- Disable cramfs, freevxfs, jffs2, hfs, hfsplus, squashfs, udf, usb-storage
-- /tmp, /var, /var/log, /home partition verification
-- nodev, nosuid, noexec mount options
-- Sticky bit enforcement on world-writable directories
-- ASLR (Address Space Layout Randomization)
-- Core dump restriction
+<div dir="rtl">
 
-### Network
-- 20 sysctl hardening parameters
-- IP forwarding disabled
-- ICMP redirect prevention
-- SYN cookie protection
-- Martian packet logging
-- Reverse path filtering
-- Firewall enforcement (firewalld/nftables/iptables)
-- Uncommon protocol blocking (DCCP, SCTP, RDS, TIPC)
+## عن الأداة والكتاب
 
-### SSH
-- Root login disabled
-- Empty password authentication blocked
-- Strong ciphers (AES-GCM, AES-CTR only)
-- Strong MACs (SHA2-512, SHA2-256 only)
-- Idle timeout (300s / 3 retries)
-- X11 forwarding disabled
-- TCP forwarding disabled
-- Login grace period (60s)
-- Banner enforcement
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-### Access Control
-- SELinux enforcing mode
-- Password policy (365 max, 1 min, 7 warn)
-- System account lockdown (nologin shell)
-- UID 0 restriction (root only)
-- Empty password detection
-- su restriction via pam_wheel
-- Default umask verification
+&rlm;HardHat أداة لمدير الخوادم تفحص خادم Red Hat على 127 نقطة من معيار CIS وتكتب تقريرا بها، ثم تعالج ما يمكن علاجه إذا أذنت لها.
 
-### Audit & Monitoring
-- auditd installation and activation
-- 10 audit rules (time, hostname, identity, sudo, logins, MAC, audit logs)
-- rsyslog validation
-- Log file permission audit
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
-### Services
-- 21 unnecessary services disabled and masked
-- NTP/chrony time synchronization verification
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
----
+حين تصدر نسخة جديدة من معيار CIS أو من نظام Red Hat يجرب عليها الفحص، وما تغير من الإعدادات يصحح في الأداة ثم في فصل أمن الأنظمة.
 
-## Architecture
+- الإعدادات الأساسية الآمنة لخادم Linux مرتبة في أحد عشر بابا، من التقسيم إلى رسالة الدخول (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- ما قد يتعطل حين تطبق ضابطا على خادم يعمل، مثل التوجيه الذي تحتاج إليه الحاويات (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- تحصين الخدمة قبل نشرها في السحابة، بصورة مرجعية تفحص ثم تعتمد (الفصل 10، أمن الحوسبة السحابية)
 
-```
-hardhat.sh
-├── Banner & CLI parsing
-├── Root check & RHEL detection
-├── Auto-backup system
-├── Module 1:  Filesystem       (CIS 1.1)
-├── Module 2:  Packages         (CIS 1.2-1.3)
-├── Module 3:  Boot             (CIS 1.4-1.5)
-├── Module 4:  SELinux           (CIS 1.6)
-├── Module 5:  Network          (CIS 3.1-3.5)
-├── Module 6:  SSH              (CIS 5.2)
-├── Module 7:  Accounts         (CIS 5.3-5.6)
-├── Module 8:  Logging          (CIS 4.1-4.2)
-├── Module 9:  Services         (CIS 2.1-2.2)
-├── Module 10: Permissions      (CIS 6.1-6.2)
-├── Module 11: Banners          (CIS 1.7)
-├── HTML Report Generation
-└── Summary & Scoring
-```
+في [صفحة عن الأداة](https://siteq8.github.io/HardHat/about/ar/) موضع كل إضافة من فصول الكتاب.
 
----
+<br clear="both">
 
-## Contributing
-
-Contributions welcome:
-
-- **More CIS checks**: expand Level 2 and STIG coverage
-- **Bug fixes**: test on different RHEL/CentOS versions
-- **Documentation**: improve module descriptions
-- **Testing**: automated testing framework
-- **Translations**: Arabic, Spanish, Chinese
-- **Packaging**: RPM/DEB packaging
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
-
-## Demo data
-
-The audit output on the [project page](https://siteq8.github.io/HardHat/) is a hardcoded sample that only shows how the tool works. Every brand, domain and organisation in it is fictional.
-
----
-
-## Disclaimer
-
-HardHat modifies system configuration files when run with `--fix`. **Always**:
-
-1. **Test in a non-production environment first**
-2. **Review the audit report** before applying fixes
-3. **Verify backups** in `/var/backups/hardhat/`
-4. **Use `--dry-run`** to preview changes
-5. **Keep a rollback plan** for production systems
-
-This tool is provided as-is. The author is not responsible for any system issues caused by hardening changes.
-
----
+</div>
+<!-- /about -->
 
 ## License
 
-MIT License, see [LICENSE](LICENSE).
-
----
-
-<div align="center">
-  <sub>🔨 HardHat, Your destination for a secured Red Hat environment</sub><br>
-  <sub>Built by <a href="https://github.com/SiteQ8">@SiteQ8</a>, Ali AlEnezi 🇰🇼</sub><br>
-  <sub>CIS Benchmark · NIST 800-53 · DISA STIG · SELinux · 938 lines of pure Bash</sub>
-</div>
+MIT. See [LICENSE](LICENSE).

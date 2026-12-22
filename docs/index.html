@@ -1,208 +1,276 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="description" content="HardHat — Red Hat Enterprise Linux Hardening Tool. CIS Benchmark, NIST 800-53, DISA STIG aligned.">
-<title>HardHat — RHEL Hardening Tool</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔨</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HardHat: hardening checks for Red Hat Enterprise Linux</title>
+<meta name="description" content="One Bash script for RHEL 8 and 9, CentOS Stream, Rocky Linux and AlmaLinux. It makes 127 checks from the CIS Benchmark in eleven modules, writes a report and, when asked, changes what it can.">
+<meta name="author" content="Ali AlEnezi">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0f0f0f;--bg2:#1a1a1a;--surface:#222;--text:#e8e8e8;--text2:#999;--redhat:#ee0000;--red:#ff3333;--green:#22c55e;--blue:#dd0000;--purple:#cc0000;--cyan:#bb0000;--border:#333;--mono:'JetBrains Mono',monospace;--sans:'Inter',system-ui,sans-serif}
-body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh}
-.container{max-width:1100px;margin:0 auto;padding:0 20px}
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
+:root {
+  color-scheme: dark;
+  --bg: #371112; --deep: #290b0c; --raised: #46191a; --line: #5e2b2b; --edge: #9a6863;
+  --ink: #fff4ee; --soft: #e2c4bb; --hat: #ffc93c; --on-hat: #290b0c; --warn: #ffb08f; --good: #b9d9b4;
+  --sans: 'Alexandria', system-ui, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); }
+h1, h2, h3, p, dl, dd, ol { margin: 0; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+a { color: var(--hat); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+code, pre { font-family: var(--mono); }
+:focus-visible { outline: 3px solid var(--hat); outline-offset: 3px; }
+.wrap { width: min(1240px, 100% - 2 * clamp(16px, 4vw, 40px)); margin-inline: auto; }
 
-/* Hero */
-.hero{padding:60px 0 40px;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#ee000008 0%,transparent 60%);pointer-events:none}
-.hero-icon{font-size:4rem;margin-bottom:16px;filter:drop-shadow(0 0 20px rgba(238,0,0,0.3))}
-.hero h1{font-family:var(--mono);font-size:3rem;font-weight:700;color:var(--redhat);letter-spacing:-1px}
-.hero h1 span{color:var(--text2);font-size:1rem;font-weight:400;margin-left:8px}
-.hero-sub{font-size:1.05rem;color:var(--text2);margin:8px 0 24px;max-width:600px;margin-left:auto;margin-right:auto;line-height:1.6}
-.hero-badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-.hb{padding:4px 12px;border-radius:4px;font-family:var(--mono);font-size:0.7rem;font-weight:600;border:1px solid}
-.hb-redhat{color:var(--redhat);border-color:#ee000040;background:#ee000008}
-.hb-red{color:#cc0000;border-color:#cc000040;background:#cc000008}
-.hb-redhat{color:#ee0000;border-color:#ee000040;background:#ee000008}
-.hb-green{color:#ee0000;border-color:#ee000040;background:#ee000008}
-.hb-purple{color:#ee0000;border-color:#ee000040;background:#ee000008}
-.hb-cyan{color:#ee0000;border-color:#ee000040;background:#ee000008}
-.hero-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.btn{padding:10px 24px;border-radius:8px;font-family:var(--mono);font-size:0.85rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px;border:none}
-.btn-primary{background:var(--redhat);.btn-primary:hover{background:#cc0000}}.btn-primary:hover{background:#cc0000}
-.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{border-color:#ee0000;color:#ee0000}
+.top { background: var(--deep); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 76px; padding-block: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; font-size: 20px; text-decoration: none; }
+.brand img { width: 44px; height: 44px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.top nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: var(--soft); font-size: 15px; text-decoration: none; }
+.top nav :is(a, button):hover { color: var(--ink); }
 
-/* Terminal demo */
-.terminal{background:#0a0a0a;border:1px solid var(--border);border-radius:10px;overflow:hidden;max-width:700px;margin:40px auto;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
-.terminal-bar{background:#1a1a1a;padding:8px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}
-.terminal-dot{width:10px;height:10px;border-radius:50%}
-.terminal-body{padding:16px;font-family:var(--mono);font-size:0.78rem;line-height:1.8;color:var(--text2);overflow-x:auto}
-.t-green{color:#ee0000}.t-red{color:#cc0000}.t-redhat{color:var(--redhat)}.t-cyan{color:#ee0000}.t-bold{color:var(--text);font-weight:600}
+.hero { padding-block: 64px 56px; }
+h1 { max-width: 17em; font-size: clamp(32px, 1.2rem + 2.6vw, 54px); line-height: 1.14; letter-spacing: -.02em; }
+.hero p { max-width: 62ch; margin-top: 20px; color: var(--soft); font-size: 18px; }
+.first { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; margin-top: 32px; }
+.first pre { margin: 0; padding: 13px 20px; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; font-size: 15px; line-height: 1.6; overflow-x: auto; }
+.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 8px 24px; background: var(--hat); border: 0; border-radius: 4px; color: var(--on-hat); font-weight: 600; text-decoration: none; }
+.btn:active { opacity: .85; }
 
-/* Sections */
-.section{padding:48px 0}
-.section-title{font-family:var(--mono);font-size:0.82rem;font-weight:700;color:var(--redhat);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:24px;display:flex;align-items:center;gap:10px}
-.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+/* the audit, module by module */
+.audit { padding-block: 56px 64px; background: var(--deep); border-block: 1px solid var(--line); }
+.audit-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 40px; }
+h2 { font-size: clamp(22px, 1.1rem + .8vw, 28px); line-height: 1.3; }
+.audit-head p { color: var(--soft); }
+.viewer { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 40px; margin-top: 28px; align-items: start; }
+.mods { display: grid; }
+.mods button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; min-height: 48px; padding: 11px 14px; background: none; border: 0; border-top: 1px solid var(--line); text-align: start; }
+.mods button:last-child { border-bottom: 1px solid var(--line); }
+.mods button:hover { background: var(--bg); }
+.mods button span:last-child { color: var(--soft); font-size: 14px; }
+.mods button[aria-selected='true'] { background: var(--hat); color: var(--on-hat); font-weight: 600; }
+.mods button[aria-selected='true'] span:last-child { color: inherit; }
+.mods button:focus-visible { outline-offset: -3px; }
+.shown h3 { font-size: 19px; }
+.shown h3 + p { color: var(--soft); font-size: 15px; }
+.shown ol { max-height: 548px; margin-top: 16px; padding: 0; overflow-y: auto; list-style: none; border-top: 1px solid var(--line); }
+.shown li { display: grid; grid-template-columns: 84px 72px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.shown li > :first-child { font-weight: 600; }
+.shown li > :nth-child(2) { color: var(--soft); }
+.shown li > :last-child { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; }
+.FAIL { color: var(--hat); } .WARN { color: var(--warn); } .PASS { color: var(--good); } .SKIP { color: var(--soft); }
 
-/* Module cards */
-.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-.mod-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;transition:border-color .15s}
-.mod-card:hover{border-color:var(--redhat)}
-.mod-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.mod-num{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.72rem;font-weight:700;background:#ee000015;color:var(--redhat);border:1px solid #ee000030;flex-shrink:0}
-.mod-name{font-weight:600;font-size:0.92rem}
-.mod-cis{font-family:var(--mono);font-size:0.65rem;color:var(--text2)}
-.mod-desc{font-size:0.82rem;color:var(--text2);line-height:1.6;margin-bottom:8px}
-.mod-tags{display:flex;gap:4px;flex-wrap:wrap}
-.mod-tag{padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:0.62rem;background:var(--bg);color:var(--text2);border:1px solid var(--border)}
+.fix, .run { padding-block: 64px; }
+.fix > .wrap > p, .run > .wrap > p { max-width: 68ch; margin-top: 12px; color: var(--soft); }
+.scroll { margin-block: 28px; overflow-x: auto; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 14px 28px 14px 0; border-top: 1px solid var(--line); text-align: start; vertical-align: baseline; font-weight: 400; }
+thead th { border: 0; color: var(--soft); }
+tbody th { width: 17%; font-weight: 600; }
+td { color: var(--soft); }
+td:last-child { width: 38%; padding-inline-end: 0; color: var(--ink); }
+td code { font-size: 14px; }
 
-/* Stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;text-align:center}
-.stat-num{font-family:var(--mono);font-size:2.2rem;font-weight:700;color:var(--redhat)}
-.stat-label{font-size:0.72rem;color:var(--text2);margin-top:4px}
+.run { border-top: 1px solid var(--line); background: var(--deep); }
+.run dl { display: grid; margin-top: 28px; }
+.run dl > div { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 40px; padding-block: 14px; border-top: 1px solid var(--line); align-items: baseline; }
+.run dt { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; }
+.run dd { color: var(--soft); }
 
-/* Install section */
-.install-code{background:#0a0a0a;border:1px solid var(--border);border-radius:8px;padding:16px;font-family:var(--mono);font-size:0.82rem;color:var(--text2);line-height:1.8;overflow-x:auto}
-.install-code .cmd{color:#ee0000}
-.install-code .comment{color:var(--text2);opacity:0.5}
+.foot { padding-block: 32px 40px; background: var(--deep); border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; }
+.foot p { max-width: 74ch; }
 
-/* Standards table */
-.std-table{width:100%;border-collapse:collapse;font-size:0.85rem}
-.std-table th{text-align:left;padding:10px;font-family:var(--mono);font-size:0.72rem;color:var(--redhat);border-bottom:1px solid var(--border);text-transform:uppercase}
-.std-table td{padding:10px;border-bottom:1px solid var(--border);color:var(--text2)}
-.std-table tr:hover td{color:var(--text);background:var(--surface)}
-
-/* Footer */
-.footer{text-align:center;padding:32px 16px;font-size:0.78rem;color:var(--text2);border-top:1px solid var(--border)}
-.footer a{color:var(--redhat);text-decoration:none}
+@media (max-width: 900px) {
+  .hero { padding-block: 40px; }
+  .viewer { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .mods button { padding-inline: 10px; }
+  .run dl > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  table { min-width: 0; }
+  thead { position: absolute; clip-path: inset(50%); }
+  tr { display: block; padding-block: 16px; border-top: 1px solid var(--line); }
+  tbody th, td, td:last-child { display: block; width: auto; padding: 0; border: 0; }
+  td { margin-top: 4px; }
+}
+@media (max-width: 560px) {
+  .mods button { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 15px; }
+  .shown li { grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; }
+  .shown li > :last-child { grid-column: 1 / -1; }
+  .shown ol { max-height: none; }
+}
 </style>
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<meta property="og:image" content="https://siteq8.github.io/HardHat/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-<div class="container">
-    <!-- Hero -->
-    <div class="hero">
-        <div class="hero-icon">🔨</div>
-        <h1>HardHat <span>v2.0</span></h1>
-        <div class="hero-sub">The only tool you need to harden your Red Hat environment. 938 lines of pure Bash covering 100+ CIS, NIST, and STIG security checks across 11 modules.</div>
-        <div class="hero-badges">
-            <span class="hb hb-redhat">CIS Benchmark</span>
-            <span class="hb hb-redhat">NIST 800-53</span>
-            <span class="hb hb-red">DISA STIG</span>
-            <span class="hb hb-green">SELinux</span>
-            <span class="hb hb-purple">11 Modules</span>
-            <span class="hb hb-cyan">HTML Reports</span>
-        </div>
-        <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/SiteQ8/HardHat">⭐ View on GitHub</a>
-            <a class="btn btn-outline" href="https://raw.githubusercontent.com/SiteQ8/HardHat/main/hardhat.sh">📥 Download Script</a>
-        </div>
-    </div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="about/mark.svg" width="44" height="44" alt=""><span>HardHat</span></a>
+    <nav aria-label="Site">
+      <a href="#fix">What it changes</a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a href="https://github.com/SiteQ8/HardHat">GitHub</a>
+    </nav>
+  </div>
+</header>
 
-    <!-- Terminal Demo -->
-    <p class="demo-note" style="max-width:700px;margin:40px auto -28px;padding:8px 12px;border-left:3px solid var(--redhat);background:var(--surface);border-radius:6px;font-size:0.8rem;line-height:1.6;color:var(--text2);text-align:left"><strong>Demo data:</strong> the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p>
-    <div class="terminal">
-        <div class="terminal-bar">
-            <div class="terminal-dot" style="background:#ff5f57"></div>
-            <div class="terminal-dot" style="background:#febc2e"></div>
-            <div class="terminal-dot" style="background:#28c840"></div>
-            <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text2);margin-left:8px">root@rhel9 ~/HardHat</span>
-        </div>
-        <div class="terminal-body">
-<span class="t-green">$</span> <span class="t-bold">sudo ./hardhat.sh --audit</span><br><br>
-<span class="t-redhat">  ██╗  ██╗ █████╗ ██████╗ ██████╗ ██╗  ██╗ █████╗ ████████╗</span><br>
-<span class="t-redhat">  ██║  ██║██╔══██╗██╔══██╗██╔══██╗██║  ██║██╔══██╗╚══██╔══╝</span><br>
-<span class="t-redhat">  ███████║███████║██████╔╝██║  ██║███████║███████║   ██║</span><br>
-<span class="t-redhat">  ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝</span><br><br>
-<span class="t-cyan">[INFO]</span> Detected RHEL version: 9<br>
-<span class="t-cyan">[INFO]</span> Mode: AUDIT ONLY<br><br>
-<span class="t-bold">━━━ 1. FILESYSTEM CONFIGURATION (CIS 1.1) ━━━</span><br>
-&nbsp;&nbsp;<span class="t-green">[PASS]</span> CIS 1.1.1 — Filesystem 'cramfs' is not loaded<br>
-&nbsp;&nbsp;<span class="t-green">[PASS]</span> CIS 1.1.1 — Filesystem 'squashfs' is not loaded<br>
-&nbsp;&nbsp;<span class="t-green">[PASS]</span> CIS 1.1.2 — /tmp is a separate partition<br><br>
-<span class="t-bold">━━━ 4. MANDATORY ACCESS CONTROL (CIS 1.6) ━━━</span><br>
-&nbsp;&nbsp;<span class="t-green">[PASS]</span> CIS 1.6.1.4 — SELinux mode: Enforcing<br><br>
-<span class="t-bold">━━━ 6. SSH SERVER HARDENING (CIS 5.2) ━━━</span><br>
-&nbsp;&nbsp;<span class="t-red">[FAIL]</span> CIS 5.2.x — SSH PermitRootLogin = 'yes' (expected: no)<br>
-&nbsp;&nbsp;<span class="t-green">[PASS]</span> CIS 5.2.x — SSH PermitEmptyPasswords = no<br>
-&nbsp;&nbsp;<span class="t-redhat">[WARN]</span> CIS 5.2.13 — SSH Ciphers not explicitly configured<br><br>
-<span class="t-bold">═══════════════════════════════════════════════════</span><br>
-<span class="t-bold">&nbsp;&nbsp;HardHat Hardening Summary</span><br>
-<span class="t-bold">═══════════════════════════════════════════════════</span><br>
-&nbsp;&nbsp;<span class="t-green">PASS:</span>&nbsp;&nbsp;78&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-red">FAIL:</span>&nbsp;&nbsp;15&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-redhat">WARN:</span>&nbsp;&nbsp;8<br>
-&nbsp;&nbsp;Score: <span class="t-redhat" style="font-weight:700">76%</span> — Needs improvement<br>
-        </div>
+<main>
+  <section class="hero wrap">
+    <h1>See how open a Red Hat server is, then close it</h1>
+    <p>HardHat is one Bash script. It makes 127 checks from the CIS Benchmark in eleven modules and writes a report. With --audit it changes nothing, and with --fix it closes what it can.</p>
+    <div class="first">
+      <a class="btn" href="https://github.com/SiteQ8/HardHat">Get the script</a>
+      <pre><code>sudo ./hardhat.sh --audit</code></pre>
     </div>
+  </section>
 
-    <!-- Stats -->
-    <div class="stats">
-        <div class="stat"><div class="stat-num">938</div><div class="stat-label">Lines of Code</div></div>
-        <div class="stat"><div class="stat-num">11</div><div class="stat-label">Modules</div></div>
-        <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Security Checks</div></div>
-        <div class="stat"><div class="stat-num">3</div><div class="stat-label">Standards</div></div>
+  <section class="audit" id="audit" aria-labelledby="audit-h">
+    <div class="wrap">
+      <div class="audit-head"><h2 id="audit-h">What an audit looks like</h2><p id="sum">This is the output of the script on an invented server.</p></div>
+      <div class="viewer">
+        <div class="mods" id="mods" role="tablist" aria-label="Modules" aria-orientation="vertical"></div>
+        <div class="shown" id="shown" role="tabpanel" tabindex="-1" aria-live="polite"></div>
+      </div>
     </div>
+  </section>
 
-    <!-- Modules -->
-    <div class="section">
-        <div class="section-title">Hardening Modules</div>
-        <div class="mod-grid">
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">1</div><div><div class="mod-name">Filesystem</div><div class="mod-cis">CIS 1.1</div></div></div><div class="mod-desc">Disable unused FS (cramfs, squashfs, udf, hfs), /tmp partitioning, mount options, sticky bit enforcement.</div><div class="mod-tags"><span class="mod-tag">15+ checks</span><span class="mod-tag">auto-fix</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">2</div><div><div class="mod-name">Packages & Integrity</div><div class="mod-cis">CIS 1.2-1.3</div></div></div><div class="mod-desc">GPG keys, gpgcheck enforcement, pending updates, AIDE file integrity monitoring.</div><div class="mod-tags"><span class="mod-tag">4 checks</span><span class="mod-tag">AIDE</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">3</div><div><div class="mod-name">Boot & Process</div><div class="mod-cis">CIS 1.4-1.5</div></div></div><div class="mod-desc">GRUB2 bootloader password, config permissions, core dump restriction, ASLR.</div><div class="mod-tags"><span class="mod-tag">4 checks</span><span class="mod-tag">GRUB2</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">4</div><div><div class="mod-name">SELinux</div><div class="mod-cis">CIS 1.6</div></div></div><div class="mod-desc">SELinux installed, not disabled, targeted policy, Enforcing mode, unconfined services.</div><div class="mod-tags"><span class="mod-tag">5 checks</span><span class="mod-tag">MAC</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">5</div><div><div class="mod-name">Network</div><div class="mod-cis">CIS 3.1-3.5</div></div></div><div class="mod-desc">20 sysctl params (IP forwarding, redirects, SYN cookies, martians), firewall, wireless, protocols.</div><div class="mod-tags"><span class="mod-tag">25+ checks</span><span class="mod-tag">sysctl</span><span class="mod-tag">firewall</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">6</div><div><div class="mod-name">SSH Server</div><div class="mod-cis">CIS 5.2</div></div></div><div class="mod-desc">17 sshd_config params, strong ciphers/MACs, root login, timeouts, X11, TCP forwarding.</div><div class="mod-tags"><span class="mod-tag">20+ checks</span><span class="mod-tag">crypto</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">7</div><div><div class="mod-name">User Accounts</div><div class="mod-cis">CIS 5.3-5.6</div></div></div><div class="mod-desc">Password policy, system accounts, UID 0 audit, empty passwords, umask, su restriction.</div><div class="mod-tags"><span class="mod-tag">10+ checks</span><span class="mod-tag">PAM</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">8</div><div><div class="mod-name">Audit & Logging</div><div class="mod-cis">CIS 4.1-4.2</div></div></div><div class="mod-desc">auditd + 10 audit rules (time, hostname, identity, sudo, logins, SELinux), rsyslog, log perms.</div><div class="mod-tags"><span class="mod-tag">8+ checks</span><span class="mod-tag">auditd</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">9</div><div><div class="mod-name">Services</div><div class="mod-cis">CIS 2.1-2.2</div></div></div><div class="mod-desc">Disable 21 unnecessary services (avahi, cups, telnet, rsh, NFS, SNMP). NTP validation.</div><div class="mod-tags"><span class="mod-tag">22+ checks</span><span class="mod-tag">systemd</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">10</div><div><div class="mod-name">File Permissions</div><div class="mod-cis">CIS 6.1-6.2</div></div></div><div class="mod-desc">Critical file permissions, world-writable files, unowned files, SUID/SGID binary audit.</div><div class="mod-tags"><span class="mod-tag">12+ checks</span><span class="mod-tag">integrity</span></div></div>
-            <div class="mod-card"><div class="mod-header"><div class="mod-num">11</div><div><div class="mod-name">Login Banners</div><div class="mod-cis">CIS 1.7</div></div></div><div class="mod-desc">Warning banners for /etc/motd, /etc/issue, /etc/issue.net. OS info leakage detection.</div><div class="mod-tags"><span class="mod-tag">4+ checks</span><span class="mod-tag">compliance</span></div></div>
-        </div>
-    </div>
-
-    <!-- Install -->
-    <div class="section">
-        <div class="section-title">Quick Start</div>
-        <div class="install-code">
-<span class="comment"># Clone the repo</span><br>
-<span class="cmd">git clone https://github.com/SiteQ8/HardHat.git</span><br>
-<span class="cmd">cd HardHat</span><br><br>
-<span class="comment"># Audit only (safe, no changes)</span><br>
-<span class="cmd">sudo ./hardhat.sh --audit</span><br><br>
-<span class="comment"># Audit + auto-fix</span><br>
-<span class="cmd">sudo ./hardhat.sh --fix</span><br><br>
-<span class="comment"># Specific modules</span><br>
-<span class="cmd">sudo ./hardhat.sh --module ssh,network,selinux</span><br><br>
-<span class="comment"># Dry run (preview changes)</span><br>
-<span class="cmd">sudo ./hardhat.sh --dry-run</span>
-        </div>
-    </div>
-
-    <!-- Standards -->
-    <div class="section">
-        <div class="section-title">Standards Alignment</div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden">
-        <table class="std-table">
-            <thead><tr><th>Standard</th><th>Coverage</th><th>Description</th></tr></thead>
-            <tbody>
-                <tr><td style="color:var(--redhat);font-weight:600">CIS Benchmark RHEL 8/9</td><td>Level 1 + Level 2</td><td>Industry gold standard for OS hardening</td></tr>
-                <tr><td style="color:#ee0000;font-weight:600">NIST SP 800-53</td><td>AC, AU, CM, IA, SC</td><td>Federal security and privacy controls</td></tr>
-                <tr><td style="color:#cc0000;font-weight:600">DISA STIG</td><td>CAT I, II, III</td><td>DoD technical implementation guidance</td></tr>
-                <tr><td style="color:#ee0000;font-weight:600">NIST SP 800-171</td><td>Partial</td><td>Protecting CUI in non-federal systems</td></tr>
-                <tr><td style="color:#ee0000;font-weight:600">PCI DSS v4.0</td><td>Partial</td><td>Payment card data protection</td></tr>
-            </tbody>
+  <section class="fix" id="fix" aria-labelledby="fix-h">
+    <div class="wrap">
+      <h2 id="fix-h">What it changes with --fix</h2>
+      <p>Run the audit first, then a dry run, which marks every finding that --fix would change. Then fix one module at a time.</p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="fix-h">
+        <table>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Think of this first</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Kernel modules</th><td>Blocks unused filesystems, USB storage and four rare network protocols when they are loaded</td><td>USB disks stop working. On a UEFI machine vfat is left alone, because the boot partition needs it.</td></tr>
+            <tr><th scope="row">Kernel settings</th><td>Sets 20 network settings and address randomisation, now and in <code>sysctl.d</code></td><td>IP forwarding goes off, and that cuts containers, routers and VPN gateways.</td></tr>
+            <tr><th scope="row">SSH</th><td>Writes 16 settings, the ciphers and the MACs into <code>sshd_config</code></td><td>Root login and TCP forwarding go off. Test with <code>sshd -t</code> and restart sshd yourself.</td></tr>
+            <tr><th scope="row">Services</th><td>Stops and masks what is running from a list of 21, among them httpd, named, NFS and Samba</td><td>Leave this module out on a server that offers one of them.</td></tr>
+            <tr><th scope="row">SELinux</th><td>Moves it from permissive to enforcing</td><td>Look for denials in the audit log before you do.</td></tr>
+            <tr><th scope="row">Passwords</th><td>Sets the age limits in <code>login.defs</code></td><td>They apply to accounts made afterwards.</td></tr>
+            <tr><th scope="row">Packages and audit</th><td>Installs AIDE and auditd if they are missing, turns gpgcheck on and loads ten audit rules</td><td>Needs a working repository.</td></tr>
+            <tr><th scope="row">Files and banners</th><td>Sets the permissions of the account files, the boot menu and shared folders, and writes a login banner where there is none</td><td>Old permissions are not kept.</td></tr>
+          </tbody>
         </table>
-        </div>
+      </div>
+      <p>Before it edits <code>sshd_config</code>, <code>login.defs</code>, <code>limits.conf</code>, <code>dnf.conf</code> or the SELinux file, it puts a copy in <code>/var/backups/hardhat</code>. Services, permissions and kernel settings have no copy, so try it on a test machine first.</p>
     </div>
+  </section>
 
-    <!-- Footer -->
-    <div class="footer">
-        <p>🔨 HardHat v2.0 — Your destination for a secured Red Hat environment</p>
-        <p>MIT License | <a href="https://github.com/SiteQ8/HardHat">GitHub</a> | <a href="https://github.com/SiteQ8">@SiteQ8</a> — Ali AlEnezi 🇰🇼</p>
-        <p style="margin-top:8px;opacity:0.5">CIS Benchmark · NIST 800-53 · DISA STIG · 938 lines of pure Bash</p>
+  <section class="run" id="run" aria-labelledby="run-h">
+    <div class="wrap">
+      <h2 id="run-h">Run it</h2>
+      <p>For Red Hat Enterprise Linux 8 and 9, CentOS Stream, Rocky Linux and AlmaLinux. It needs root and nothing that is not already on the system. Always name a mode: with none it runs as --fix.</p>
+      <dl>
+        <div><dt>git clone https://github.com/SiteQ8/HardHat.git</dt><dd>Read the script before you run it as root</dd></div>
+        <div><dt>sudo ./hardhat.sh --audit</dt><dd>Report only</dd></div>
+        <div><dt>sudo ./hardhat.sh --dry-run</dt><dd>Report, and say what --fix would change</dd></div>
+        <div><dt>sudo ./hardhat.sh --fix --module ssh,accounts</dt><dd>Change these two modules</dd></div>
+      </dl>
     </div>
-</div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Use HardHat only on systems you own or have written permission to test. The results are not a certificate of compliance.</p>
+    <p>MIT licence</p>
+  </div>
+</footer>
+
+<script>
+// Shows docs/sample.txt, which is what tests/run.sh --sample prints: the real script on an invented server.
+(function () {
+  'use strict';
+  var WORD = { FAIL: 'Failed', WARN: 'Warning', PASS: 'Passed', SKIP: 'Skipped' };
+  var mods = document.getElementById('mods'), shown = document.getElementById('shown');
+  var el = function (tag, text, cls) { var n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+  var count = function (m, s) { return m.rows.filter(function (r) { return r[0] === s; }).length; };
+
+  function read(text) {
+    var list = [], now = null;
+    text.split('\n').forEach(function (line) {
+      var h = /^\d+\. (.+), CIS (.+)$/.exec(line), r = /^ {2}\[(PASS|FAIL|WARN|SKIP)\] (?:CIS ([\d.x+]+)|NIST): (.+)$/.exec(line);
+      if (h) list.push(now = { name: h[1], part: h[2], rows: [] });
+      else if (r && now) now.rows.push([r[1], r[2] ? r[2].replace(/\.x$/, '') : '', r[3]]);
+    });
+    return list;
+  }
+
+  function show(list, i, focus) {
+    var m = list[i];
+    [].forEach.call(mods.children, function (b, k) { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; if (focus && k === i) b.focus(); });
+    shown.textContent = '';
+    shown.append(el('h3', m.name), el('p', 'Section ' + m.part + ' of the CIS Benchmark, ' + m.rows.length + ' results'));
+    var ol = el('ol'); ol.tabIndex = 0; ol.setAttribute('aria-label', 'Results of ' + m.name);
+    m.rows.forEach(function (r) { var li = el('li'); li.append(el('span', WORD[r[0]], r[0]), el('span', r[1]), el('span', r[2])); ol.append(li); });
+    shown.append(ol);
+  }
+
+  fetch('sample.txt').then(function (r) { return r.text(); }).then(function (text) {
+    var list = read(text), sum = { FAIL: 0, WARN: 0, PASS: 0 };
+    list.forEach(function (m, i) {
+      var f = count(m, 'FAIL'), w = count(m, 'WARN'), b = el('button');
+      ['FAIL', 'WARN', 'PASS'].forEach(function (s) { sum[s] += count(m, s); });
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'shown');
+      b.append(el('span', m.name), el('span', f ? f + ' failed' : w ? w + (w === 1 ? ' warning' : ' warnings') : 'all passed'));
+      b.addEventListener('click', function () { show(list, i); });
+      mods.append(b);
+    });
+    mods.addEventListener('keydown', function (e) {
+      var i = [].indexOf.call(mods.children, document.activeElement), n = list.length;
+      var to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (i < 0 || to === undefined) return;
+      e.preventDefault(); show(list, (to + n) % n, true);
+    });
+    document.getElementById('sum').textContent = 'The output of the script on an invented server: ' + sum.PASS + ' passed, ' + sum.FAIL + ' failed, ' + sum.WARN + ' warnings.';
+    show(list, 5);
+  });
+})();
+</script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">HardHat عمل مستقل لعلي العنزي ولا يمثل Red Hat ولا مركز أمن الإنترنت (CIS)، ولا يستخدم إلا على أنظمة تملكها أو معك إذن مكتوب بفحصها، وخيار fix يغير إعدادات النظام فجربه على خادم اختبار أولا، والنتيجة ليست شهادة التزام.</span><span data-l="en" lang="en" dir="ltr">HardHat is independent work by Ali AlEnezi and represents neither Red Hat nor the Center for Internet Security. Use it only on systems you own or have written permission to test. The --fix option changes the system, so try it on a test server first. A result is not a certificate of compliance.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at=".first" hidden><h2><span data-l="ar" lang="ar" dir="rtl">البداية</span><span data-l="en" lang="en" dir="ltr">Where to start</span></h2><p><span data-l="ar" lang="ar" dir="rtl">خذ البرنامج وابدأ بالفحص وحده، فهو لا يغير شيئا في الخادم.</span><span data-l="en" lang="en" dir="ltr">Take the script and begin with an audit. It changes nothing on the server.</span></p></div>
+      <div class="sq-step" data-at="#mods" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأبواب</span><span data-l="en" lang="en" dir="ltr">The modules</span></h2><p><span data-l="ar" lang="ar" dir="rtl">أحد عشر بابا وأمام كل باب عدد ما لم ينجح فيه، واختر بابا لترى نتائجه.</span><span data-l="en" lang="en" dir="ltr">Eleven modules, each with the number of checks that failed. Choose one to read its results.</span></p></div>
+      <div class="sq-step" data-at="#shown" hidden><h2><span data-l="ar" lang="ar" dir="rtl">النتائج</span><span data-l="en" lang="en" dir="ltr">The results</span></h2><p><span data-l="ar" lang="ar" dir="rtl">كل سطر فيه النتيجة ورقمها في معيار CIS والقيمة التي وجدت، وهي من خادم مختلق.</span><span data-l="en" lang="en" dir="ltr">Each line has the result, its number in the CIS Benchmark and the value found. The server is an invented one.</span></p></div>
+      <div class="sq-step" data-at="#fix table" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ما يتغير</span><span data-l="en" lang="en" dir="ltr">What changes</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ما يفعله خيار fix في كل باب، وما يجب أن تفكر فيه قبل تشغيله.</span><span data-l="en" lang="en" dir="ltr">What --fix does in each part, and what to think of before you run it.</span></p></div>
+      <div class="sq-step" data-at="#run dl" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Running it</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الأوامر بترتيبها: الفحص، ثم التجربة بلا تغيير، ثم علاج باب بعد باب.</span><span data-l="en" lang="en" dir="ltr">The commands in their order: audit, dry run, then one module at a time.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="hardhat-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>

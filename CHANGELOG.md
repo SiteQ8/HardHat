@@ -1,29 +1,25 @@
 # Changelog
 
-## [2.0.0] - 2026-03-09
+## 2.1.0, 2026-12-22
 
-### Added
-- 11 hardening modules (938 lines)
-- 100+ security checks aligned to CIS Benchmark RHEL 8/9
-- NIST 800-53 and DISA STIG alignment
-- Auto-backup system (/var/backups/hardhat/)
-- HTML report generation
-- CLI with --audit, --fix, --dry-run, --module, --profile
-- Color-coded terminal output (PASS/FAIL/WARN/SKIP)
-- Compliance scoring (percentage)
-- Module: Filesystem (CIS 1.1) — 15+ checks
-- Module: Packages (CIS 1.2-1.3) — GPG, AIDE
-- Module: Boot (CIS 1.4-1.5) — GRUB2, ASLR, core dumps
-- Module: SELinux (CIS 1.6) — enforcing, policy, unconfined
-- Module: Network (CIS 3.1-3.5) — 20 sysctl params, firewall
-- Module: SSH (CIS 5.2) — 17 sshd parameters, ciphers, MACs
-- Module: Accounts (CIS 5.3-5.6) — password policy, UID 0, umask
-- Module: Logging (CIS 4.1-4.2) — auditd, 10 audit rules, rsyslog
-- Module: Services (CIS 2.1-2.2) — 21 unnecessary services
-- Module: Permissions (CIS 6.1-6.2) — critical files, SUID/SGID
-- Module: Banners (CIS 1.7) — login warning banners
-- GUI documentation page (docs/index.html)
-- SVG banner screenshot
-- Comprehensive README with module table
-- Community files (LICENSE, SECURITY, CONTRIBUTING, CHANGELOG)
-- GitHub issue templates, CI workflow
+The audit now runs to its end. Until this version the script stopped at its first
+result, because it counted in a way that Bash treats as an error under `set -e`.
+
+- A check that finds nothing no longer ends the run, and two runs on the same system
+  give the same result.
+- `--dry-run` says which findings `--fix` would change.
+- `vfat` is left alone on UEFI machines, where blocking it stops the next boot.
+- `usb-storage` is found when it is loaded, the umask is read correctly, and a commented
+  line in `/etc/pam.d/su` or `limits.conf` no longer counts as a setting.
+- A login banner path is written whole into `sshd_config`.
+- A file is copied once, before its first change, and an audit leaves no copies.
+- The SSH protocol version is no longer checked: OpenSSH on RHEL 8 and 9 knows only
+  version 2.
+- `tests/run.sh` runs all of it on an invented server.
+- The report and the project page were laid out again.
+
+## 2.0.0, 2026-03-09
+
+- Eleven modules, from the filesystem to the login banners.
+- `--audit`, `--fix`, `--dry-run`, `--module` and `--profile`.
+- Copies of configuration files, an HTML report and a score.

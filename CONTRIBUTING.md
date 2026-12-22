@@ -1,34 +1,21 @@
 # Contributing to HardHat
 
-## Adding Checks
+## Adding a check
 
-1. Identify the CIS/NIST/STIG control ID
-2. Add the check to the appropriate module function in `hardhat.sh`
-3. Use the logging functions: `log_pass`, `log_fail`, `log_warn`, `log_skip`
-4. Include remediation in the `if apply_fix` block
-5. Always `backup_file` before modifying any config
+1. Find the section of the CIS Benchmark it belongs to.
+2. Add it to the function of its module in `hardhat.sh`.
+3. Report with `log_pass`, `log_fail`, `log_warn` or `log_skip`, and start the text with
+   the section number.
+4. Put the change inside `if apply_fix; then ... fi`, and call `backup_file` before you
+   edit a file.
+5. Write one sentence in the README if the change can break something.
 
-## Code Style
+Bash and the tools every server has, nothing else.
 
-- Pure Bash (no Python, no external tools beyond coreutils)
-- Use `shellcheck` for linting
-- Include CIS/NIST control ID in every check
-- Always wrap fixes in `if apply_fix; then ... fi`
-- Test on both RHEL 8 and RHEL 9
-
-## Testing
+## Before you send it
 
 ```bash
-# Lint
 shellcheck hardhat.sh
-
-# Audit mode (safe, no changes)
-sudo ./hardhat.sh --audit
-
-# Dry run
-sudo ./hardhat.sh --dry-run
+tests/run.sh
+tests/run.sh --sample > docs/sample.txt   # when the output changed: the page shows this file
 ```
-
-## Commit Messages
-
-Use conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`
