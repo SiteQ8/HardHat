@@ -42,18 +42,18 @@ as root, and try `--fix` on a test machine first.
 The log and the report go to `/var/log/hardhat`:
 
 ```
-6. SSH server, CIS 5.2
-  [FAIL] CIS 5.2.x: SSH PermitRootLogin = 'yes' (expected: no)
-  [PASS] CIS 5.2.x: SSH UsePAM = yes
-  [PASS] CIS 5.2.1: sshd_config permissions: 600
-  [WARN] CIS 5.2.13: SSH Ciphers not explicitly configured
+6. SSH server, CIS 1.6 and 5.1
+  [FAIL] CIS 5.1.20: SSH PermitRootLogin = 'yes' (expected: no)
+  [PASS] CIS 5.1.22: SSH UsePAM = yes
+  [PASS] CIS 5.1.1: sshd_config permissions: 600
+  [PASS] CIS 1.6.1: SSH ciphers and MACs: set by the crypto policy DEFAULT
 
 Summary
-  Passed    72
-  Failed    42
-  Warnings  14
+  Passed    82
+  Failed    34
+  Warnings  12
   Skipped   1
-  Checks    129, of which 55% passed
+  Checks    129, of which 63% passed
 ```
 
 This comes from the invented server in [tests/run.sh](tests/run.sh), and the whole of it
@@ -68,23 +68,25 @@ is in [docs/sample.txt](docs/sample.txt).
 | `boot` | 4 | Boot loader password and permissions, core dumps, address randomisation |
 | `selinux` | 5 | Installed, not switched off at boot, policy, enforcing, unconfined services |
 | `network` | 26 | 20 kernel settings, a running firewall, wireless, four rare protocols |
-| `ssh` | 19 | 16 settings of `sshd_config`, its permissions, ciphers and MACs |
-| `accounts` | 10 | Password age, system accounts with a shell, UID 0, empty passwords, umask, `su` |
+| `ssh` | 19 | 16 settings of sshd as they are in force, the permissions of `sshd_config`, and the crypto policy that sets the ciphers |
+| `accounts` | 10 | Password age and hash, system accounts with a shell, UID 0, empty passwords, umask, `su` |
 | `logging` | 5 | auditd, audit rules, rsyslog, permissions of the logs |
 | `services` | 22 | 21 services a server seldom needs, and time synchronisation |
 | `permissions` | 10 | The account files and their copies, world writable files, files with no owner |
 | `banners` | 3 | The login banners, with a warning for each one that names the system |
 
-The numbers of the CIS sections move between editions of the benchmark, so match them
-with the edition you are assessed against.
+The section numbers are those of the CIS Red Hat Enterprise Linux 9 Benchmark, version 2.0.0.
+They move from one edition to the next and are different for release 8, so match them with
+the edition you are assessed against.
 
 ## What --fix changes
 
 | Part | What it does | Think of this first |
 | --- | --- | --- |
-| Kernel modules | Blocks the unused filesystems, USB storage and rare protocols that are loaded | USB disks stop working. `vfat` is left alone on a UEFI machine, because the boot partition needs it |
-| Kernel settings | Sets them now and in `/etc/sysctl.d/99-hardhat.conf` | IP forwarding goes off, and that cuts containers, routers and VPN gateways |
-| SSH | Writes the settings into `sshd_config` | Root login and TCP forwarding go off. Test with `sshd -t` and restart sshd yourself |
+| Kernel modules | Blocks the unused filesystems, USB storage and rare protocols that are loaded | USB disks stop working. A virtual machine on Azure needs `udf`, so leave the `filesystem` module out there. `vfat` is left alone on a UEFI machine, because the boot partition needs it |
+| Kernel settings | Sets them now and in `/etc/sysctl.d/99-hardhat.conf`, and turns core dumps off in `limits.conf` | IP forwarding goes off, and that cuts containers, routers and VPN gateways |
+| Firewall | Starts firewalld when no firewall is running | Every port without a rule is closed from that moment. SSH stays open on port 22 and on no other |
+| SSH | Writes the settings that differ at the top of `sshd_config`, where they win over the files of `sshd_config.d` | Root login and TCP forwarding go off. A stricter value stays as it is. Test with `sshd -t` and restart sshd yourself |
 | Services | Stops, disables and masks those that are running | The list holds httpd, named, NFS, Samba and Dovecot. Leave the module out on a server that offers one |
 | SELinux | Moves it from permissive to enforcing | Look for denials in the audit log before you do |
 | Passwords | Sets the age limits in `login.defs` | They apply to accounts made afterwards |
@@ -97,7 +99,10 @@ settings have no copy.
 
 ## Limits
 
-- It reads `/etc/ssh/sshd_config` and not the files in `sshd_config.d`.
+- The settings of sshd are those of the whole server. What a `Match` block changes for some
+  users is not looked at.
+- The ciphers and MACs of sshd come from the crypto policy of the system. HardHat reads the
+  policy and leaves the change to you: `update-crypto-policies --set DEFAULT`.
 - A module or a protocol passes when it is not loaded, which is not the same as blocked.
 - A few checks have no fix: separate partitions, the boot loader password, accounts and
   the umask are for you to decide.
@@ -120,9 +125,9 @@ To add a check, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security pro
 
 HardHat is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a new edition of the CIS Benchmark or a new Red Hat release comes out the checks are run again, and a setting that changed is corrected in the script and then in the chapter. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The checks are run again with every new edition of the CIS Benchmark and every new Red Hat release. A setting whose value has changed is corrected in the script, and in the book if it is mentioned there. It adds:
 
-- Hardening a server image before it goes to the cloud: check it, close it, then approve it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+- Hardening a server image before it goes to the cloud: check it, close the gaps, then approve it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
 - The secure settings of a Linux server in eleven parts, from its partitions to its login banner (chapter 11, Security Architecture in Practice)
 - What a control can break on a working server, such as the forwarding that containers need (chapter 20, Offensive Security and Assurance)
 
@@ -142,9 +147,9 @@ The [About page](https://siteq8.github.io/HardHat/about/) shows where each of th
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين تصدر نسخة جديدة من معيار CIS أو من نظام Red Hat يجرب عليها الفحص، وما تغير من الإعدادات يصحح في الأداة ثم في فصل أمن الأنظمة.
+يعاد الفحص مع كل نسخة جديدة من معيار CIS أو من نظام Red Hat، والإعداد الذي تتغير قيمته يصحح في الأداة ثم في الكتاب إن كان قد ذكره.
 
-- الإعدادات الأساسية الآمنة لخادم Linux مرتبة في أحد عشر بابا، من التقسيم إلى رسالة الدخول (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- الإعدادات الأساسية الآمنة لخادم لينكس مرتبة في أحد عشر بابا، من تقسيم القرص إلى رسالة الدخول (الفصل 8، أمن الأنظمة ونقاط النهاية)
 - ما قد يتعطل حين تطبق ضابطا على خادم يعمل، مثل التوجيه الذي تحتاج إليه الحاويات (الفصل 8، أمن الأنظمة ونقاط النهاية)
 - تحصين الخدمة قبل نشرها في السحابة، بصورة مرجعية تفحص ثم تعتمد (الفصل 10، أمن الحوسبة السحابية)
 

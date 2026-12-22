@@ -15,6 +15,16 @@ result, because it counted in a way that Bash treats as an error under `set -e`.
 - A file is copied once, before its first change, and an audit leaves no copies.
 - The SSH protocol version is no longer checked: OpenSSH on RHEL 8 and 9 knows only
   version 2.
+- The section numbers are those of the CIS Red Hat Enterprise Linux 9 Benchmark, version 2.0.0.
+  They came from older editions.
+- The settings of sshd are read as they are in force, with the files of `sshd_config.d`,
+  and `--fix` writes them where they win. A stricter value stays as it is.
+- Ciphers and MACs are no longer written into `sshd_config`, because release 9 ignores them
+  there. HardHat reads the crypto policy of the system instead.
+- `/etc/securetty` is no longer checked, because release 8 and 9 leave it unused. The hash of
+  new passwords is checked in its place.
+- The first database of AIDE goes where `aide --check` looks for it.
+- Permissions are compared bit by bit. 622 used to pass for 644.
 - `tests/run.sh` runs all of it on an invented server.
 - The report and the project page were laid out again.
 

@@ -10,10 +10,11 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 R="$T/root"; B="$T/bin"; mkdir -p "$B" "$R"/{etc,boot/grub2,var/log/audit,proc,sys/firmware/efi,srv}
 
 # ---- the files of a fresh server
-cd "$R/etc" && mkdir -p dnf ssh security/limits.d selinux pam.d audit/rules.d modprobe.d sysctl.d
+cd "$R/etc" && mkdir -p dnf ssh/sshd_config.d security/limits.d selinux pam.d audit/rules.d modprobe.d sysctl.d
 echo "Red Hat Enterprise Linux release 9.4 (Plow)" > redhat-release
 printf '[main]\ngpgcheck=1\n' > dnf/dnf.conf
-printf 'PermitRootLogin yes\nMaxAuthTries 6\nUsePAM yes\nX11Forwarding yes\nBanner none\n' > ssh/sshd_config; chmod 600 ssh/sshd_config
+printf 'Include /etc/ssh/sshd_config.d/*.conf\nPermitRootLogin yes\nMaxAuthTries 6\nLoginGraceTime 30\nBanner none\nMatch User backup\n    X11Forwarding no\n    AllowTcpForwarding yes\n' > ssh/sshd_config; chmod 600 ssh/sshd_config
+printf 'UsePAM yes\nX11Forwarding yes\n' > ssh/sshd_config.d/50-redhat.conf
 printf '#*  soft  core  0\n' > security/limits.conf
 printf 'SELINUX=permissive\nSELINUXTYPE=targeted\n' > selinux/config
 printf '#auth  required  pam_wheel.so use_uid\n' > pam.d/su
@@ -62,6 +63,16 @@ X
 stub df <<'X'
 printf 'Filesystem 1024-blocks Used Available Capacity Mounted\n/dev/sda2 1 1 1 1%% %s\n' "$R"
 X
+stub sshd <<'X'
+# what sshd -T prints: the first value of each setting, with the files of sshd_config.d where the line Include stands,
+# and the default of sshd for a setting that no file names
+{ while read -r k v; do if [[ "$k" == Include ]]; then cat "$R"/etc/ssh/sshd_config.d/*.conf; else echo "$k $v"; fi; done < "$R/etc/ssh/sshd_config" |
+    awk 'tolower($1) == "match" {exit} {print}'
+  printf '%s\n' 'loglevel INFO' 'maxsessions 10' 'maxstartups 10:30:100' 'clientaliveinterval 0' 'clientalivecountmax 3' 'hostbasedauthentication no' \
+    'ignorerhosts yes' 'permitemptypasswords no' 'permituserenvironment no' 'allowtcpforwarding yes'
+} | awk 'NF && !seen[tolower($1)]++ {print tolower($1), $2}'
+X
+stub update-crypto-policies <<<'echo DEFAULT'
 stub getenforce <<<'cat "$S/enforce"'
 stub setenforce <<<'echo Enforcing > "$S/enforce"'
 stub sestatus <<<'echo "Loaded policy name:             targeted"'
@@ -71,7 +82,7 @@ for c in ps rmmod aide augenrules chown; do stub "$c" <<<'true'; done
 
 # ---- the tool itself, with its paths led into the folder
 sed -E -e "s#(^|[^A-Za-z0-9_.])/(etc|boot|proc|sys|var/log|var/backups|var/run)/#\1$R/\2/#g" -e "s#(^|[^A-Za-z0-9_./])/var/log([^/a-z])#\1$R/var/log\2#g" -e 's/\$EUID -ne 0/0 -ne 0/' "$HERE/hardhat.sh" > "$T/hardhat.sh"
-sed -i -E "s#for part in .*; do#for part in /var /var/tmp /var/log /var/log/audit /home; do#" "$T/hardhat.sh"
+sed -i -E "s#for part in .*; do#for part in /home /var /var/tmp /var/log /var/log/audit; do#" "$T/hardhat.sh"
 hardhat() { PATH="$B:$PATH" bash "$T/hardhat.sh" "$@" 2>&1 | sed -e "s#$R##g" -e 's/\x1b\[[0-9;]*m//g'; }
 mark() { (cd "$R" && find etc boot -type f -exec stat -c '%n %a' {} + | sort; find etc boot -type f -exec cksum {} + | sort) 2>/dev/null | cksum; }
 number() { sed -nE "s/^  $1 +([0-9]+).*/\1/p" <<< "$2"; }
@@ -87,9 +98,9 @@ ok "the results add up" '[[ $(( $(number Passed "$A") + $(number Failed "$A") + 
 ok "no message comes from the shell itself" '! grep -qE "unbound|syntax|command not found|unknown option|hardhat.sh: line" <<< "$A"'
 ok "the audit changes no file" '[[ "$(mark)" == "$before" ]]'
 ok "the audit leaves no copies behind" '[[ ! -e "$R/var/backups/hardhat" ]]'
-ok "usb-storage is seen although the kernel writes usb_storage" 'grep -q "FAIL. CIS 1.1.1: Filesystem .usb-storage. is loaded" <<< "$A"'
-ok "vfat is left alone on a UEFI machine" 'grep -q "SKIP. CIS 1.1.1: Filesystem .vfat." <<< "$A"'
-ok "a commented line in pam.d/su does not count" 'grep -q "WARN. CIS 5.6" <<< "$A"'
+ok "usb-storage is seen although the kernel writes usb_storage" 'grep -q "FAIL. CIS 1.1.1.8: Filesystem .usb-storage. is loaded" <<< "$A"'
+ok "vfat is left alone on a UEFI machine" 'grep -q "SKIP. CIS 1.1.1.9: Filesystem .vfat." <<< "$A"'
+ok "a commented line in pam.d/su does not count" 'grep -q "WARN. CIS 5.2.7" <<< "$A"'
 ok "the umask is read as a number" 'grep -q "Default umask: 002" <<< "$A"'
 
 D="$(hardhat --dry-run)"
@@ -101,6 +112,9 @@ ok "the fix reaches the summary with no message from the shell" '[[ "$F" == *Sum
 ok "the copy of sshd_config is the file as it was" '[[ -n "$C" && "$(cat "$C")" == "$orig" ]]'
 ok "login.defs was copied before its first change" 'grep -q 99999 "$R"/var/backups/hardhat/*/*login.defs'
 ok "root login over SSH is off" 'grep -q "^PermitRootLogin no$" "$R/etc/ssh/sshd_config"'
+ok "a setting of sshd_config.d is seen, and the fix gets in front of it" 'grep -q "SSH X11Forwarding = .yes." <<< "$A" && [[ "$(PATH="$B:$PATH" sshd -T | grep x11forwarding)" == "x11forwarding no" ]]'
+ok "a stricter value stays as it was" 'grep -q "^LoginGraceTime 30$" "$R/etc/ssh/sshd_config"'
+ok "what stands in a Match block stays there" 'sed -n "/^Match/,\$p" "$R/etc/ssh/sshd_config" | grep -q "AllowTcpForwarding yes"'
 ok "a value with slashes is written whole" 'grep -q "^Banner .*/etc/issue.net$" "$R/etc/ssh/sshd_config"'
 ok "vfat is not blocked" '! grep -q vfat "$R/etc/modprobe.d/hardhat.conf"'
 
