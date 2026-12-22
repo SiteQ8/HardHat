@@ -306,6 +306,7 @@ mod_selinux() {
 
     # Unconfined services
     local unconfined
+    # shellcheck disable=SC2009  # pgrep does not show the SELinux context
     unconfined=$(ps -eZ 2>/dev/null | grep -c "unconfined_service_t" || true)
     if [[ "$unconfined" -eq 0 ]]; then
         log_pass "CIS 1.3.1.6: No unconfined services running"
