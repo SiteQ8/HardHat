@@ -9,7 +9,7 @@ If you discover a security issue in HardHat:
 3. Subject: `[HardHat Security] Brief description`
 
 ## Response Timeline
-- Acknowledgment: 48 hours
+- Acknowledgement: 48 hours
 - Status update: 7 days
 - Resolution: 30 days
 

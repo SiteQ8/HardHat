@@ -711,9 +711,9 @@ mod_services() {
 
     # NTP
     if systemctl is-active chronyd &>/dev/null || systemctl is-active ntpd &>/dev/null; then
-        log_pass "CIS 2.3.1: Time synchronization is active"
+        log_pass "CIS 2.3.1: Time synchronisation is active"
     else
-        log_fail "CIS 2.3.1: No time synchronization service active"
+        log_fail "CIS 2.3.1: No time synchronisation service active"
     fi
 }
 
@@ -818,13 +818,14 @@ dl{display:grid;grid-template-columns:repeat(6,1fr);margin:28px 0 0;border:1px s
 dl div{padding:12px 16px;border-inline-end:1px solid #ddd2cf}dl div:last-child{border:0}dt{color:#6b5a58;font-size:14px}dd{margin:0;font-size:24px;font-weight:600}
 .f{color:#a51d1d}.p{color:#1f6b3a}.w{color:#8a5a00}
 pre{margin:0;padding:20px;border:1px solid #ddd2cf;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:640px){body{padding:24px 16px}dl{grid-template-columns:repeat(3,1fr)}dl div{padding:10px 12px}dl div:nth-child(3){border-inline-end:0}dl div:nth-child(-n+3){border-bottom:1px solid #ddd2cf}pre{padding:14px;font-size:12px}}
 </style></head>
 <body><h1>HardHat report</h1>
 <p>$(hostname), release ${RHEL_VERSION}, profile ${PROFILE}, $(date)</p>
 <dl><div><dt>Passed</dt><dd class="p">${PASS_COUNT}</dd></div><div><dt>Failed</dt><dd class="f">${FAIL_COUNT}</dd></div>
 <div><dt>Warnings</dt><dd class="w">${WARN_COUNT}</dd></div><div><dt>Skipped</dt><dd>${SKIP_COUNT}</dd></div>
-<div><dt>Checks</dt><dd>${TOTAL_COUNT}</dd></div><div><dt>Passed, of all</dt><dd>${score}%</dd></div></dl>
-<h2>Every check</h2><pre>$(sed 's/\x1b\[[0-9;]*m//g; s/&/\&amp;/g; s/</\&lt;/g' "$LOG_FILE" 2>/dev/null)</pre>
+<div><dt>Results</dt><dd>${TOTAL_COUNT}</dd></div><div><dt>Passed, of all</dt><dd>${score}%</dd></div></dl>
+<h2>Every result</h2><pre>$(sed 's/\x1b\[[0-9;]*m//g; s/&/\&amp;/g; s/</\&lt;/g' "$LOG_FILE" 2>/dev/null)</pre>
 </body></html>
 HTMLEOF
 }
@@ -841,7 +842,7 @@ print_summary() {
     echo -e "  ${RED}Failed${NC}    ${FAIL_COUNT}"
     echo -e "  ${YELLOW}Warnings${NC}  ${WARN_COUNT}"
     echo -e "  ${DIM}Skipped${NC}   ${SKIP_COUNT}"
-    echo -e "  Checks    ${TOTAL_COUNT}, of which ${colour}${BOLD}${score}%${NC} passed"
+    echo -e "  Results   ${TOTAL_COUNT}, of which ${colour}${BOLD}${score}%${NC} passed"
     echo ""
     echo "  Log     ${LOG_FILE}"
     echo "  Report  ${REPORT_FILE}"

@@ -26,7 +26,8 @@ result, because it counted in a way that Bash treats as an error under `set -e`.
 - The first database of AIDE goes where `aide --check` looks for it.
 - Permissions are compared bit by bit. 622 used to pass for 644.
 - `tests/run.sh` runs all of it on an invented server.
-- The report and the project page were laid out again.
+- The summary counts results, where it said checks: a banner that names the system adds one.
+- The report and the project page were laid out again, and both can be read on a phone.
 
 ## 2.0.0, 2026-03-09
 

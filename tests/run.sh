@@ -93,7 +93,7 @@ failed=0; ok() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; faile
 before="$(mark)"; orig="$(cat "$R/etc/ssh/sshd_config")"
 A="$(hardhat --audit)"
 ok "the audit reaches the last module and the summary" '[[ "$A" == *"11. Login banners"* && "$A" == *Summary* ]]'
-ok "it makes 127 checks, and warns of the two banners that name the system" '[[ "$(number Checks "$A")" == 129 ]]'
+ok "it makes 127 checks, and warns of the two banners that name the system" '[[ "$(number Results "$A")" == 129 ]]'
 ok "the results add up" '[[ $(( $(number Passed "$A") + $(number Failed "$A") + $(number Warnings "$A") + $(number Skipped "$A") )) == 129 ]]'
 ok "no message comes from the shell itself" '! grep -qE "unbound|syntax|command not found|unknown option|hardhat.sh: line" <<< "$A"'
 ok "the audit changes no file" '[[ "$(mark)" == "$before" ]]'
@@ -121,5 +121,5 @@ ok "vfat is not blocked" '! grep -q vfat "$R/etc/modprobe.d/hardhat.conf"'
 A2="$(hardhat --audit)"
 ok "a second audit finds fewer failures ($(number Failed "$A") then $(number Failed "$A2"))" '[[ $(number Failed "$A2") -lt $(number Failed "$A") ]]'
 O="$(hardhat --audit --module ssh)"
-ok "one module can run alone" '[[ "$O" == *"6. SSH server"* && "$O" != *"5. Network"* && "$(number Checks "$O")" == 19 ]]'
+ok "one module can run alone" '[[ "$O" == *"6. SSH server"* && "$O" != *"5. Network"* && "$(number Results "$O")" == 19 ]]'
 exit $failed

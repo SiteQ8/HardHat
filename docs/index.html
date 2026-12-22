@@ -58,7 +58,7 @@ h2 { font-size: clamp(22px, 1.1rem + .8vw, 28px); line-height: 1.3; }
 .mods button:focus-visible { outline-offset: -3px; }
 .shown h3 { font-size: 19px; }
 .shown h3 + p { color: var(--soft); font-size: 15px; }
-.shown ol { max-height: 548px; margin-top: 16px; padding: 0; overflow-y: auto; list-style: none; border-top: 1px solid var(--line); }
+.shown ol { margin-top: 16px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .shown li { display: grid; grid-template-columns: 84px 72px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .shown li > :first-child { font-weight: 600; }
 .shown li > :nth-child(2) { color: var(--soft); }
@@ -104,7 +104,6 @@ td code { font-size: 14px; }
   .mods button { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 15px; }
   .shown li { grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; }
   .shown li > :last-child { grid-column: 1 / -1; }
-  .shown ol { max-height: none; }
 }
 </style>
 <link rel="icon" type="image/svg+xml" href="about/mark.svg">
@@ -186,7 +185,7 @@ td code { font-size: 14px; }
 <footer class="foot">
   <div class="wrap">
     <p>The section numbers are those of the CIS Red Hat Enterprise Linux 9 Benchmark, version 2.0.0, and are different for release 8. Use HardHat only on systems you own or have written permission to test. The results are not a certificate of compliance.</p>
-    <p>MIT licence</p>
+    <p>By <a href="https://3li.info" rel="author">Ali AlEnezi</a>, under the MIT licence.</p>
   </div>
 </footer>
 
@@ -214,16 +213,16 @@ td code { font-size: 14px; }
     [].forEach.call(mods.children, function (b, k) { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; if (focus && k === i) b.focus(); });
     shown.textContent = '';
     shown.append(el('h3', m.name), el('p', (/ (to|and) /.test(m.part) ? 'Sections ' : 'Section ') + m.part + ' of the CIS Benchmark, ' + m.rows.length + ' results'));
-    var ol = el('ol'); ol.tabIndex = 0; ol.setAttribute('aria-label', 'Results of ' + m.name);
+    var ol = el('ol'); ol.setAttribute('aria-label', 'Results of ' + m.name);
     m.rows.forEach(function (r) { var li = el('li'); li.append(el('span', WORD[r[0]], r[0]), el('span', r[1]), el('span', r[2])); ol.append(li); });
     shown.append(ol);
   }
 
   fetch('sample.txt').then(function (r) { return r.text(); }).then(function (text) {
-    var list = read(text), sum = { FAIL: 0, WARN: 0, PASS: 0 };
+    var list = read(text), sum = { FAIL: 0, WARN: 0, PASS: 0, SKIP: 0 };
     list.forEach(function (m, i) {
       var f = count(m, 'FAIL'), w = count(m, 'WARN'), b = el('button');
-      ['FAIL', 'WARN', 'PASS'].forEach(function (s) { sum[s] += count(m, s); });
+      Object.keys(sum).forEach(function (s) { sum[s] += count(m, s); });
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'shown');
       b.append(el('span', m.name), el('span', f ? f + ' failed' : w ? w + (w === 1 ? ' warning' : ' warnings') : 'all passed'));
       b.addEventListener('click', function () { show(list, i); });
@@ -235,7 +234,7 @@ td code { font-size: 14px; }
       if (i < 0 || to === undefined) return;
       e.preventDefault(); show(list, (to + n) % n, true);
     });
-    document.getElementById('sum').textContent = 'The output of the script on an invented server: ' + sum.PASS + ' passed, ' + sum.FAIL + ' failed, ' + sum.WARN + ' warnings.';
+    document.getElementById('sum').textContent = 'The output of the script on an invented server: ' + sum.PASS + ' passed, ' + sum.FAIL + ' failed, ' + sum.WARN + ' warnings, ' + sum.SKIP + ' skipped.';
     show(list, 5);
   });
 })();
@@ -245,7 +244,7 @@ td code { font-size: 14px; }
   <div class="sq-in">
     <img src="about/mark.svg" width="52" height="52" alt="">
     <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
-    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">HardHat عمل مستقل لعلي العنزي ولا يمثل Red Hat ولا مركز أمن الإنترنت (CIS)، ولا يستخدم إلا على أنظمة تملكها أو معك إذن مكتوب بفحصها، وخيار fix يغير إعدادات النظام فجربه على خادم اختبار أولا، والنتيجة ليست شهادة التزام.</span><span data-l="en" lang="en" dir="ltr">HardHat is independent work by Ali AlEnezi and represents neither Red Hat nor the Center for Internet Security. Use it only on systems you own or have written permission to test. The --fix option changes the system, so try it on a test server first. A result is not a certificate of compliance.</span></p>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">HardHat عمل مستقل لعلي العنزي ولا يمثل Red Hat ولا مركز أمن الإنترنت (CIS)، ولا يستخدم إلا على أنظمة تملكها أو معك إذن مكتوب بفحصها، وخيار fix يغير إعدادات النظام فجربه على خادم اختبار أولا، والنتيجة ليست شهادة التزام.</span><span data-l="en" lang="en" dir="ltr">HardHat is independent work by Ali AlEnezi and represents neither Red Hat nor the Center for Internet Security. Use it only on systems you own or have written permission to test. The fix option changes the system, so try it on a test server first. A result is not a certificate of compliance.</span></p>
     <div class="sq-go">
       <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
       <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>

@@ -53,11 +53,12 @@ Summary
   Failed    34
   Warnings  12
   Skipped   1
-  Checks    129, of which 63% passed
+  Results   129, of which 63% passed
 ```
 
 This comes from the invented server in [tests/run.sh](tests/run.sh), and the whole of it
-is in [docs/sample.txt](docs/sample.txt).
+is in [docs/sample.txt](docs/sample.txt). The 127 checks give 129 results there, because two
+login banners name the operating system and each of them adds a warning.
 
 ## What it checks
 
@@ -65,14 +66,14 @@ is in [docs/sample.txt](docs/sample.txt).
 | --- | --- | --- |
 | `filesystem` | 19 | Unused filesystems and USB storage, `/tmp` and its mount options, separate partitions, the sticky bit |
 | `packages` | 4 | GPG keys, `gpgcheck`, pending updates, AIDE |
-| `boot` | 4 | Boot loader password and permissions, core dumps, address randomisation |
+| `boot` | 4 | Bootloader password and permissions, core dumps, address randomisation |
 | `selinux` | 5 | Installed, not switched off at boot, policy, enforcing, unconfined services |
 | `network` | 26 | 20 kernel settings, a running firewall, wireless, four rare protocols |
 | `ssh` | 19 | 16 settings of sshd as they are in force, the permissions of `sshd_config`, and the crypto policy that sets the ciphers |
 | `accounts` | 10 | Password age and hash, system accounts with a shell, UID 0, empty passwords, umask, `su` |
 | `logging` | 5 | auditd, audit rules, rsyslog, permissions of the logs |
 | `services` | 22 | 21 services a server seldom needs, and time synchronisation |
-| `permissions` | 10 | The account files and their copies, world writable files, files with no owner |
+| `permissions` | 10 | The account files and their copies, world-writable files, files with no owner |
 | `banners` | 3 | The login banners, with a warning for each one that names the system |
 
 The section numbers are those of the CIS Red Hat Enterprise Linux 9 Benchmark, version 2.0.0.
@@ -104,7 +105,7 @@ settings have no copy.
 - The ciphers and MACs of sshd come from the crypto policy of the system. HardHat reads the
   policy and leaves the change to you: `update-crypto-policies --set DEFAULT`.
 - A module or a protocol passes when it is not loaded, which is not the same as blocked.
-- A few checks have no fix: separate partitions, the boot loader password, accounts and
+- A few checks have no fix: separate partitions, the bootloader password, accounts and
   the umask are for you to decide.
 - A high score is not a certificate of compliance.
 
@@ -160,6 +161,6 @@ The [About page](https://siteq8.github.io/HardHat/about/) shows where each of th
 </div>
 <!-- /about -->
 
-## License
+## Licence
 
 MIT. See [LICENSE](LICENSE).
