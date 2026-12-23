@@ -12,7 +12,7 @@ set -u
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[0;33m'; BLUE='\033[0;34m'
 CYAN='\033[0;36m'; BOLD='\033[1m'; DIM='\033[2m'; NC='\033[0m'
 
-VERSION="2.1.0"
+VERSION="2.2.0"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 LOG_DIR="/var/log/hardhat"
 LOG_FILE="${LOG_DIR}/hardhat-${STAMP}.log"
@@ -20,7 +20,7 @@ REPORT_FILE="${LOG_DIR}/hardhat-report-${STAMP}.html"
 BACKUP_DIR="/var/backups/hardhat/${STAMP}"
 PASS_COUNT=0; FAIL_COUNT=0; WARN_COUNT=0; SKIP_COUNT=0; TOTAL_COUNT=0
 DRY_RUN=false
-AUDIT_ONLY=false
+AUDIT_ONLY=true       # nothing is changed until --fix says so
 PROFILE="level1"  # a label for the report: level1, level2 or stig
 MODULES=()
 RHEL_VERSION=""
@@ -677,7 +677,7 @@ mod_logging() {
     if [[ "$bad_perms" -eq 0 ]]; then
         log_pass "CIS 6.2.4.1: Log file permissions are appropriate"
     else
-        log_warn "CIS 6.2.4.1: ${bad_perms} log files with loose permissions"
+        log_warn "CIS 6.2.4.1: log files with loose permissions: ${bad_perms}"
     fi
 }
 
@@ -854,9 +854,9 @@ usage() {
     cat << 'USAGE'
 Usage: hardhat.sh [options]
 
-  --audit           report only, change nothing
+  --audit           report only, change nothing; this is what runs when no mode is given
   --dry-run         report, and say which findings --fix would change
-  --fix             report and change what can be changed; this is what runs when no mode is given
+  --fix             report and change what can be changed
   --module LIST     only these modules, separated by commas: filesystem, packages, boot, selinux,
                     network, ssh, accounts, logging, services, permissions, banners
   --profile NAME    a label for the report: level1, level2 or stig; the checks stay the same
@@ -890,12 +890,14 @@ main() {
     parse_args "$@"
     banner
     check_root
-    mkdir -p "$LOG_DIR"
+    # The report lists the weak points of the server, so root alone may read it.
+    mkdir -p "$LOG_DIR"; chmod 700 "$LOG_DIR"
+    (umask 077; : > "$LOG_FILE"; : > "$REPORT_FILE")
     detect_rhel
 
-    local mode="audit and fix"
+    local mode="audit, nothing is changed"
+    if ! $AUDIT_ONLY; then mode="audit and fix"; fi
     if $DRY_RUN; then mode="dry run, nothing is changed"; fi
-    if $AUDIT_ONLY; then mode="audit, nothing is changed"; fi
     log_info "Mode: ${mode}"
 
     local all_modules=("filesystem" "packages" "boot" "selinux" "network" "ssh" "accounts" "logging" "services" "permissions" "banners")

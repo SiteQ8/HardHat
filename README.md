@@ -24,19 +24,19 @@ sudo ./hardhat.sh --dry-run                     # report, and mark what --fix wo
 sudo ./hardhat.sh --fix --module ssh,accounts   # change these two modules
 ```
 
-**Always name a mode. With none, the script runs as `--fix`.** Read it before you run it
-as root, and try `--fix` on a test machine first.
+**Nothing changes until you write `--fix`.** With no mode the script reports only. Read it
+before you run it as root, and try `--fix` on a test machine first.
 
 | Option | What it does |
 | --- | --- |
-| `--audit` | Reports only |
+| `--audit` | Reports only. This is what runs when you name no mode |
 | `--dry-run` | Reports, and says after each finding whether `--fix` would change it |
 | `--fix` | Reports and changes what can be changed |
 | `--module LIST` | Runs only these modules, separated by commas |
 | `--profile NAME` | A label for the report: `level1`, `level2` or `stig`. The checks stay the same |
 | `--version`, `--help` | |
 
-The log and the report go to `/var/log/hardhat`:
+The log and the report go to `/var/log/hardhat`, where root alone can read them:
 
 ```
 6. SSH server, CIS 1.6 and 5.1

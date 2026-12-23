@@ -1,5 +1,5 @@
 
-  HardHat 2.1.0, hardening checks for Red Hat Enterprise Linux
+  HardHat 2.2.0, hardening checks for Red Hat Enterprise Linux
 
   [INFO] Release: 9
   [INFO] Mode: audit, nothing is changed
@@ -110,7 +110,7 @@
   [PASS] CIS 6.3.1.4: auditd is enabled
   [WARN] CIS 6.3.3: HardHat audit rules not yet deployed
   [PASS] CIS 6.2.3: rsyslog is installed and active
-  [WARN] CIS 6.2.4.1: 2 log files with loose permissions
+  [WARN] CIS 6.2.4.1: log files with loose permissions: 1
 
 9. Services, CIS 2.1 and 2.3
   [PASS] CIS 2.1.1: Service 'autofs' is not running
@@ -163,6 +163,6 @@ Summary
   Skipped   1
   Results   129, of which 63% passed
 
-  Log     /var/log/hardhat/hardhat-20261222-090000.log
-  Report  /var/log/hardhat/hardhat-report-20261222-090000.html
+  Log     /var/log/hardhat/hardhat-20261223-131256.log
+  Report  /var/log/hardhat/hardhat-report-20261223-131256.html
 

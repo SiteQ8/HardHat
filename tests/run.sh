@@ -98,6 +98,9 @@ ok "the results add up" '[[ $(( $(number Passed "$A") + $(number Failed "$A") + 
 ok "no message comes from the shell itself" '! grep -qE "unbound|syntax|command not found|unknown option|hardhat.sh: line" <<< "$A"'
 ok "the audit changes no file" '[[ "$(mark)" == "$before" ]]'
 ok "the audit leaves no copies behind" '[[ ! -e "$R/var/backups/hardhat" ]]'
+ok "the log and the report are for root alone" '[[ "$(find "$R/var/log/hardhat" -type f | wc -l)" -ge 2 && -z "$(find "$R/var/log/hardhat" -perm /077)" ]]'
+N="$(hardhat)"
+ok "with no mode it reports and changes no file" '[[ "$N" == *"audit, nothing is changed"* && "$(mark)" == "$before" ]]'
 ok "usb-storage is seen although the kernel writes usb_storage" 'grep -q "FAIL. CIS 1.1.1.8: Filesystem .usb-storage. is loaded" <<< "$A"'
 ok "vfat is left alone on a UEFI machine" 'grep -q "SKIP. CIS 1.1.1.9: Filesystem .vfat." <<< "$A"'
 ok "a commented line in pam.d/su does not count" 'grep -q "WARN. CIS 5.2.7" <<< "$A"'

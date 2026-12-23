@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0, 2026-12-23
+
+- With no mode the script reports only. Until this version it changed the server, as `--fix`
+  does. A scheduled job that relied on that has to name `--fix`.
+- The log and the report can be read by root alone. They list the weak points of the server.
+
 ## 2.1.0, 2026-12-22
 
 The audit now runs to its end. Until this version the script stopped at its first
