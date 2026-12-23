@@ -1,20 +1,17 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="HardHat">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> HardHat
 
-# HardHat
+<!-- film -->
+![Ten seconds of HardHat: 63% of the SSH module passes on an invented server, then 100% after one fix](docs/flow.gif)
+
+Check a Red Hat server against the CIS Benchmark, and close the findings you choose.
+
+**[How it works](https://siteq8.github.io/HardHat/)** | [بالعربية](#بالعربية)
+<!-- /film -->
 
 HardHat checks how hardened a Red Hat server is and, when you let it, hardens it. It is
 one Bash script for Red Hat Enterprise Linux 8 and 9, CentOS Stream, Rocky Linux and
 AlmaLinux. It makes 127 checks from the CIS Benchmark in eleven modules, prints each
 result with the section it comes from, and writes a log and an HTML report.
-
-**See an audit, module by module: https://siteq8.github.io/HardHat/**
 
 ## Run it
 
@@ -120,41 +117,31 @@ To add a check, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security pro
 [SECURITY.md](SECURITY.md).
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-HardHat is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+My textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), sets out the secure settings of a Linux server in these same eleven parts. When the benchmark changes a value, the script changes first, and the book after it if it names that setting.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The checks are run again with every new edition of the CIS Benchmark and every new Red Hat release. A setting whose value has changed is corrected in the script, and in the book if it is mentioned there. It adds:
-
-- Hardening a server image before it goes to the cloud: check it, close the gaps, then approve it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
-- The secure settings of a Linux server in eleven parts, from its partitions to its login banner (chapter 11, Security Architecture in Practice)
-- What a control can break on a working server, such as the forwarding that containers need (chapter 20, Offensive Security and Assurance)
-
-The [About page](https://siteq8.github.io/HardHat/about/) shows where each of these lands in the book.
+HardHat is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+افحص خادم Red Hat على معيار CIS، وأصلح منه ما تختاره.
 
-&rlm;HardHat أداة لمدير الخوادم تفحص خادم Red Hat على 127 نقطة من معيار CIS وتكتب تقريرا بها، ثم تعالج ما يمكن علاجه إذا أذنت لها.
+**[شرحها](https://siteq8.github.io/HardHat/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) ترد الإعدادات الآمنة لخادم لينكس في هذه الأبواب الأحد عشر نفسها، وإذا غير المعيار قيمة تغيرت في الأداة أولا ثم في الكتاب إن كان قد ذكرها.
 
-يعاد الفحص مع كل نسخة جديدة من معيار CIS أو من نظام Red Hat، والإعداد الذي تتغير قيمته يصحح في الأداة ثم في الكتاب إن كان قد ذكره.
-
-- الإعدادات الأساسية الآمنة لخادم لينكس مرتبة في أحد عشر بابا، من تقسيم القرص إلى رسالة الدخول (الفصل 8، أمن الأنظمة ونقاط النهاية)
-- ما قد يتعطل حين تطبق ضابطا على خادم يعمل، مثل التوجيه الذي تحتاج إليه الحاويات (الفصل 8، أمن الأنظمة ونقاط النهاية)
-- تحصين الخدمة قبل نشرها في السحابة، بصورة مرجعية تفحص ثم تعتمد (الفصل 10، أمن الحوسبة السحابية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/HardHat/about/ar/) موضع كل إضافة من فصول الكتاب.
+&rlm;HardHat من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

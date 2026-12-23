@@ -1,276 +1,51 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
 <head>
+<!-- head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HardHat: hardening checks for Red Hat Enterprise Linux</title>
-<meta name="description" content="One Bash script for RHEL 8 and 9, CentOS Stream, Rocky Linux and AlmaLinux. It makes 127 checks from the CIS Benchmark in eleven modules, writes a report and, when asked, changes what it can.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>HardHat | Checks a Red Hat server and hardens it</title>
+<meta name="description" content="Check a Red Hat server against the CIS Benchmark, and close the findings you choose.">
 <meta name="author" content="Ali AlEnezi">
-<style>
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
-:root {
-  color-scheme: dark;
-  --bg: #371112; --deep: #290b0c; --raised: #46191a; --line: #5e2b2b; --edge: #9a6863;
-  --ink: #fff4ee; --soft: #e2c4bb; --hat: #ffc93c; --on-hat: #290b0c; --warn: #ffb08f; --good: #b9d9b4;
-  --sans: 'Alexandria', system-ui, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: clip; }
-body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); }
-h1, h2, h3, p, dl, dd, ol { margin: 0; }
-h1, h2, h3 { font-weight: 600; text-wrap: balance; }
-a { color: var(--hat); text-decoration-thickness: 1px; text-underline-offset: 4px; }
-button { font: inherit; color: inherit; cursor: pointer; }
-code, pre { font-family: var(--mono); }
-:focus-visible { outline: 3px solid var(--hat); outline-offset: 3px; }
-.wrap { width: min(1240px, 100% - 2 * clamp(16px, 4vw, 40px)); margin-inline: auto; }
-
-.top { background: var(--deep); border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 76px; padding-block: 12px; }
-.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; font-size: 20px; text-decoration: none; }
-.brand img { width: 44px; height: 44px; }
-.top nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.top nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: var(--soft); font-size: 15px; text-decoration: none; }
-.top nav :is(a, button):hover { color: var(--ink); }
-
-.hero { padding-block: 64px 56px; }
-h1 { max-width: 17em; font-size: clamp(32px, 1.2rem + 2.6vw, 54px); line-height: 1.14; letter-spacing: -.02em; }
-.hero p { max-width: 62ch; margin-top: 20px; color: var(--soft); font-size: 18px; }
-.first { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; margin-top: 32px; }
-.first pre { margin: 0; padding: 13px 20px; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; font-size: 15px; line-height: 1.6; overflow-x: auto; }
-.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 8px 24px; background: var(--hat); border: 0; border-radius: 4px; color: var(--on-hat); font-weight: 600; text-decoration: none; }
-.btn:active { opacity: .85; }
-
-/* the audit, module by module */
-.audit { padding-block: 56px 64px; background: var(--deep); border-block: 1px solid var(--line); }
-.audit-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 40px; }
-h2 { font-size: clamp(22px, 1.1rem + .8vw, 28px); line-height: 1.3; }
-.audit-head p { color: var(--soft); }
-.viewer { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 40px; margin-top: 28px; align-items: start; }
-.mods { display: grid; }
-.mods button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; min-height: 48px; padding: 11px 14px; background: none; border: 0; border-top: 1px solid var(--line); text-align: start; }
-.mods button:last-child { border-bottom: 1px solid var(--line); }
-.mods button:hover { background: var(--bg); }
-.mods button span:last-child { color: var(--soft); font-size: 14px; }
-.mods button[aria-selected='true'] { background: var(--hat); color: var(--on-hat); font-weight: 600; }
-.mods button[aria-selected='true'] span:last-child { color: inherit; }
-.mods button:focus-visible { outline-offset: -3px; }
-.shown h3 { font-size: 19px; }
-.shown h3 + p { color: var(--soft); font-size: 15px; }
-.shown ol { margin-top: 16px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.shown li { display: grid; grid-template-columns: 84px 72px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
-.shown li > :first-child { font-weight: 600; }
-.shown li > :nth-child(2) { color: var(--soft); }
-.shown li > :last-child { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; }
-.FAIL { color: var(--hat); } .WARN { color: var(--warn); } .PASS { color: var(--good); } .SKIP { color: var(--soft); }
-
-.fix, .run { padding-block: 64px; }
-.fix > .wrap > p, .run > .wrap > p { max-width: 68ch; margin-top: 12px; color: var(--soft); }
-.scroll { margin-block: 28px; overflow-x: auto; }
-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; }
-th, td { padding: 14px 28px 14px 0; border-top: 1px solid var(--line); text-align: start; vertical-align: baseline; font-weight: 400; }
-thead th { border: 0; color: var(--soft); }
-tbody th { width: 17%; font-weight: 600; }
-td { color: var(--soft); }
-td:last-child { width: 38%; padding-inline-end: 0; color: var(--ink); }
-td code { font-size: 14px; }
-
-.run { border-top: 1px solid var(--line); background: var(--deep); }
-.run dl { display: grid; margin-top: 28px; }
-.run dl > div { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 40px; padding-block: 14px; border-top: 1px solid var(--line); align-items: baseline; }
-.run dt { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; }
-.run dd { color: var(--soft); }
-
-.foot { padding-block: 32px 40px; background: var(--deep); border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
-.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; }
-.foot p { max-width: 74ch; }
-
-@media (max-width: 900px) {
-  .hero { padding-block: 40px; }
-  .viewer { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-  .mods button { padding-inline: 10px; }
-  .run dl > div { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 760px) {
-  table { min-width: 0; }
-  thead { position: absolute; clip-path: inset(50%); }
-  tr { display: block; padding-block: 16px; border-top: 1px solid var(--line); }
-  tbody th, td, td:last-child { display: block; width: auto; padding: 0; border: 0; }
-  td { margin-top: 4px; }
-}
-@media (max-width: 560px) {
-  .mods button { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 15px; }
-  .shown li { grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; }
-  .shown li > :last-child { grid-column: 1 / -1; }
-}
-</style>
-<link rel="icon" type="image/svg+xml" href="about/mark.svg">
-<meta property="og:image" content="https://siteq8.github.io/HardHat/about/share.jpg">
+<link rel="canonical" href="https://siteq8.github.io/HardHat/">
+<link rel="alternate" hreflang="ar" href="https://siteq8.github.io/HardHat/ar/">
+<link rel="alternate" hreflang="en" href="https://siteq8.github.io/HardHat/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HardHat | Checks a Red Hat server and hardens it">
+<meta property="og:description" content="Check a Red Hat server against the CIS Benchmark, and close the findings you choose.">
+<meta property="og:url" content="https://siteq8.github.io/HardHat/">
+<meta property="og:image" content="https://siteq8.github.io/HardHat/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="about/guide.css">
+<meta name="theme-color" content="#1d2126">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<link rel="stylesheet" href="page.css">
+<script src="film.js" defer></script>
+<script src="copy.js" defer></script>
+<!-- /head -->
 </head>
-<body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="about/mark.svg" width="44" height="44" alt=""><span>HardHat</span></a>
-    <nav aria-label="Site">
-      <a href="#fix">What it changes</a>
-      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
-      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
-      <a href="https://github.com/SiteQ8/HardHat">GitHub</a>
-    </nav>
-  </div>
-</header>
-
+<body class="f-session">
+<a class="skip" href="#modules">Skip to the eleven modules</a>
+<header class="bar"><div class="wrap"><a class="who" href="https://github.3li.info/"><span class="by">Tools by&nbsp;</span>Ali AlEnezi</a><nav><a class="code" href="https://github.com/SiteQ8/HardHat">Code</a><a href="ar/" lang="ar" hreflang="ar">العربية</a></nav></div></header>
 <main>
-  <section class="hero wrap">
-    <h1>See how open a Red Hat server is, then close it</h1>
-    <p>HardHat is one Bash script. It makes 127 checks from the CIS Benchmark in eleven modules and writes a report. With --audit it changes nothing, and with --fix it closes what it can.</p>
-    <div class="first">
-      <a class="btn" href="https://github.com/SiteQ8/HardHat">Get the script</a>
-      <pre><code>sudo ./hardhat.sh --audit</code></pre>
-    </div>
-  </section>
-
-  <section class="audit" id="audit" aria-labelledby="audit-h">
-    <div class="wrap">
-      <div class="audit-head"><h2 id="audit-h">What an audit looks like</h2><p id="sum">This is the output of the script on an invented server.</p></div>
-      <div class="viewer">
-        <div class="mods" id="mods" role="tablist" aria-label="Modules" aria-orientation="vertical"></div>
-        <div class="shown" id="shown" role="tabpanel" tabindex="-1" aria-live="polite"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="fix" id="fix" aria-labelledby="fix-h">
-    <div class="wrap">
-      <h2 id="fix-h">What it changes with --fix</h2>
-      <p>Run the audit first, then a dry run, which marks every finding that --fix would change. Then fix one module at a time.</p>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="fix-h">
-        <table>
-          <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Think of this first</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Kernel modules</th><td>Blocks unused filesystems, USB storage and four rare network protocols when they are loaded</td><td>USB disks stop working. A virtual machine on Azure needs udf, so leave the filesystem module out there. On a UEFI machine vfat is left alone, because the boot partition needs it.</td></tr>
-            <tr><th scope="row">Kernel settings</th><td>Sets 20 network settings and address randomisation, now and in <code>sysctl.d</code>, and turns core dumps off in <code>limits.conf</code></td><td>IP forwarding goes off, and that cuts containers, routers and VPN gateways.</td></tr>
-            <tr><th scope="row">Firewall</th><td>Starts firewalld when no firewall is running</td><td>Every port without a rule is closed from that moment. SSH stays open on port 22 and on no other.</td></tr>
-            <tr><th scope="row">SSH</th><td>Writes those of 16 settings that differ at the top of <code>sshd_config</code></td><td>Root login and TCP forwarding go off. A stricter value stays as it is. Test with <code>sshd -t</code> and restart sshd yourself.</td></tr>
-            <tr><th scope="row">Services</th><td>Stops and masks what is running from a list of 21, among them httpd, named, NFS and Samba</td><td>Leave this module out on a server that offers one of them.</td></tr>
-            <tr><th scope="row">SELinux</th><td>Moves it from permissive to enforcing</td><td>Look for denials in the audit log before you do.</td></tr>
-            <tr><th scope="row">Passwords</th><td>Sets the age limits in <code>login.defs</code></td><td>They apply to accounts made afterwards.</td></tr>
-            <tr><th scope="row">Packages and audit</th><td>Installs AIDE and auditd if they are missing, turns gpgcheck on and loads ten audit rules</td><td>Needs a working repository.</td></tr>
-            <tr><th scope="row">Files and banners</th><td>Sets the permissions of the account files, the boot menu and shared folders, and writes a login banner where there is none</td><td>Old permissions are not kept.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>Before it edits <code>sshd_config</code>, <code>login.defs</code>, <code>limits.conf</code>, <code>dnf.conf</code> or the SELinux file, it puts a copy in <code>/var/backups/hardhat</code>. Services, permissions and kernel settings have no copy, so try it on a test machine first.</p>
-    </div>
-  </section>
-
-  <section class="run" id="run" aria-labelledby="run-h">
-    <div class="wrap">
-      <h2 id="run-h">Run it</h2>
-      <p>For Red Hat Enterprise Linux 8 and 9, CentOS Stream, Rocky Linux and AlmaLinux. It needs root and nothing that is not already on the system. Always name a mode: with none it runs as --fix.</p>
-      <dl>
-        <div><dt>git clone https://github.com/SiteQ8/HardHat.git</dt><dd>Read the script before you run it as root</dd></div>
-        <div><dt>sudo ./hardhat.sh --audit</dt><dd>Report only</dd></div>
-        <div><dt>sudo ./hardhat.sh --dry-run</dt><dd>Report, and say what --fix would change</dd></div>
-        <div><dt>sudo ./hardhat.sh --fix --module ssh,accounts</dt><dd>Change these two modules</dd></div>
-      </dl>
-    </div>
-  </section>
+  <div class="hero wrap"><h1 dir="ltr">HardHat</h1><p class="ask">Checks a Red Hat server on 127 points of the CIS Benchmark, and closes the modules you choose.</p>
+    <figure class="film"><video src="flow.mp4" poster="flow.jpg" data-phone="flow-phone" width="1410" height="992" loop muted playsinline preload="metadata" aria-label="Ten seconds of HardHat: 63% of the SSH module passes on an invented server, then 100% after one fix"></video><button type="button" hidden></button><figcaption>The SSH module on an invented server. 63% passed in the first audit, and 100% after one fix.</figcaption></figure>
+    <table class="tab chg"><caption>What the fix changed in SSH</caption><thead><tr><th scope="col">Setting</th><th scope="col">Was</th><th scope="col">Now</th></tr></thead><tbody><tr><th scope="row">AllowTcpForwarding</th><td>yes</td><td>no</td></tr><tr><th scope="row">Banner</th><td>none</td><td>/etc/issue.net</td></tr><tr><th scope="row">ClientAliveInterval</th><td>0</td><td>300</td></tr><tr><th scope="row">MaxAuthTries</th><td>6</td><td>4</td></tr><tr><th scope="row">MaxStartups</th><td>10:30:100</td><td>10:30:60</td></tr><tr><th scope="row">PermitRootLogin</th><td>yes</td><td>no</td></tr><tr><th scope="row">X11Forwarding</th><td>yes</td><td>no</td></tr></tbody></table></div>
+  <section class="s wrap" id="modules"><h2>The eleven modules, before the fix and after it</h2><p>An invented server with its original settings. 80 checks of 127 passed, and 112 after the fix. The length of a bar is the number of checks in the module.</p>
+    <p class="legend" aria-hidden="true"><span><i class="p"></i>Passed</span><span><i class="w"></i>Warning</span><span><i class="f"></i>Failed</span><span><i class="q"></i>Does not apply</span></p><ol class="pairs"><li id="filesystem"><div><h3><i>1</i>Filesystems</h3><p>19 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p x70c081"></i><i class="q xb5970e"></i><i class="w x547879"></i><i class="f xf5592a"></i></span><b>12</b><span>After</span><span class="bar2 new"><i class="p x786df0"></i><i class="q xb5970e"></i><i class="w x547879"></i><i class="f xb5970e"></i></span><b>13</b></div><p class="left"><b>Left:</b> <code dir="ltr">/tmp</code> without noexec, and four partitions that do not stand alone. The boot needs vfat.</p></li><li id="packages"><div><h3><i>2</i>Packages</h3><p>4 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p xf5592a"></i><i class="w xb5970e"></i><i class="f xb5970e"></i></span><b>2</b><span>After</span><span class="bar2 new"><i class="p x022fcc"></i><i class="w xb5970e"></i></span><b>3</b></div><p class="left"><b>Left:</b> two updates that wait.</p></li><li id="boot"><div><h3><i>3</i>Boot</h3><p>4 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p xb5970e"></i><i class="f x022fcc"></i></span><b>1</b><span>After</span><span class="bar2 new"><i class="p x022fcc"></i><i class="f xb5970e"></i></span><b>3</b></div><p class="left"><b>Left:</b> the password of the bootloader.</p></li><li id="selinux"><div><h3><i>4</i>SELinux</h3><p>5 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p x547879"></i><i class="w xb5970e"></i></span><b>4</b><span>After</span><span class="bar2 new"><i class="p x629956"></i></span><b>5</b></div></li><li id="network"><div><h3><i>5</i>Network</h3><p>26 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p xeb7bf8"></i><i class="f x70c081"></i></span><b>14</b><span>After</span><span class="bar2 new"><i class="p x9e12df"></i></span><b>26</b></div></li><li id="ssh"><div><h3><i>6</i>SSH</h3><p>19 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p x70c081"></i><i class="f x1d12d0"></i></span><b>12</b><span>After</span><span class="bar2 new"><i class="p xa7036a"></i></span><b>19</b></div></li><li id="accounts"><div><h3><i>7</i>Accounts</h3><p>10 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p x547879"></i><i class="w xf5592a"></i><i class="f x547879"></i></span><b>4</b><span>After</span><span class="bar2 new"><i class="p x5ccf32"></i><i class="w xf5592a"></i><i class="f xf5592a"></i></span><b>6</b></div><p class="left"><b>Left:</b> a service account with a shell, the umask, the hash of new passwords, and who may use su.</p></li><li id="logging"><div><h3><i>8</i>Logging</h3><p>5 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p x022fcc"></i><i class="w xf5592a"></i></span><b>3</b><span>After</span><span class="bar2 new"><i class="p x547879"></i><i class="w xb5970e"></i></span><b>4</b></div><p class="left"><b>Left:</b> log files that too many can read.</p></li><li id="services"><div><h3><i>9</i>Services</h3><p>22 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p xa7036a"></i><i class="f x022fcc"></i></span><b>19</b><span>After</span><span class="bar2 new"><i class="p x8bc556"></i></span><b>22</b></div></li><li id="permissions"><div><h3><i>10</i>File permissions</h3><p>10 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="p xe18b2d"></i><i class="f xb5970e"></i></span><b>9</b><span>After</span><span class="bar2 new"><i class="p x962756"></i></span><b>10</b></div></li><li id="banners"><div><h3><i>11</i>Login banners</h3><p>3 checks</p></div><div class="pair"><span>Before</span><span class="bar2"><i class="w xf5592a"></i><i class="f xb5970e"></i></span><b>0</b><span>After</span><span class="bar2 new"><i class="p xb5970e"></i><i class="w xf5592a"></i></span><b>1</b></div><p class="left"><b>Left:</b> two banners that name the system.</p></li></ol></section>
+  <section class="s wrap" id="fix"><h2>What the fix changes, and where to begin</h2><table class="tab todo"><thead><tr><th scope="col">Module</th><th scope="col">What it does</th><th scope="col">Think of this first</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Six modules with a small effect. Begin with these</th></tr><tr><th scope="row">Packages<small>packages</small></th><td>Installs AIDE if it is missing, and turns <code dir="ltr">gpgcheck</code> on.</td><td class="mind" data-h="Think of this first">It needs a working repository.</td></tr><tr><th scope="row">Boot<small>boot</small></th><td>Turns core dumps off, and narrows the permissions of the boot file.</td><td class="mind" data-h="Think of this first">The bootloader password is yours to set.</td></tr><tr><th scope="row">Accounts<small>accounts</small></th><td>Sets the age of passwords in <code dir="ltr">login.defs</code>.</td><td class="mind" data-h="Think of this first">It applies to accounts made afterwards.</td></tr><tr><th scope="row">Logging<small>logging</small></th><td>Installs auditd if it is missing, and loads ten audit rules.</td><td class="mind" data-h="Think of this first">It needs a working repository.</td></tr><tr><th scope="row">File permissions<small>permissions</small></th><td>Sets the permissions of the account files and their copies.</td><td class="mind" data-h="Think of this first">The old permissions are not kept.</td></tr><tr><th scope="row">Login banners<small>banners</small></th><td>Writes a banner where there is none.</td><td class="mind" data-h="Think of this first">Write a text of your own that does not name the system.</td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Five modules that can stop something that works. Take them one at a time</th></tr><tr><th scope="row">SSH<small>ssh</small></th><td>Writes what differs at the top of <code dir="ltr">sshd_config</code>, where it wins.</td><td class="mind" data-h="Think of this first">Root login and TCP forwarding go off. Test with <code dir="ltr">sshd -t</code>, then restart sshd yourself.</td></tr><tr><th scope="row">Network<small>network</small></th><td>Sets twenty kernel settings, and starts <code dir="ltr">firewalld</code> when no firewall is running.</td><td class="mind" data-h="Think of this first">IP forwarding goes off and cuts containers, routers and VPN gateways. Every port without a rule closes, except 22.</td></tr><tr><th scope="row">Services<small>services</small></th><td>Stops those that run of 21 services a server seldom needs, and keeps them from starting.</td><td class="mind" data-h="Think of this first">The list holds httpd, named, NFS, Samba and Dovecot. Leave this module out on a server that offers one.</td></tr><tr><th scope="row">SELinux<small>selinux</small></th><td>Moves it from <code dir="ltr">permissive</code> to <code dir="ltr">enforcing</code>.</td><td class="mind" data-h="Think of this first">Look for denials in the audit log before you do.</td></tr><tr><th scope="row">Filesystems<small>filesystem</small></th><td>Blocks the filesystems nobody uses that are loaded, and USB storage.</td><td class="mind" data-h="Think of this first">USB disks stop working. A virtual machine on Azure needs <code dir="ltr">udf</code>, so leave this module out there.</td></tr></tbody></table></section>
+  <section class="s wrap two" id="run"><h2>The commands in their order</h2><div><div class="cmd has" data-done="Copied"><pre tabindex="0">git clone https://github.com/<wbr>SiteQ8/<wbr>HardHat.git
+cd HardHat
+sudo ./hardhat.sh --audit
+sudo ./hardhat.sh --dry-run</pre><button type="button" hidden>Copy</button></div><p>The last two change nothing. The second says of each finding whether the fix would change it.</p><p class="mode"><b>Always name a mode.</b> With none, the script runs as <code>--fix</code>.</p><p>Then fix the six modules, and after them one module at a time:</p><div class="cmd has" data-done="Copied"><pre tabindex="0">sudo ./hardhat.sh --fix --module \
+  packages,boot,accounts,logging,permissions,banners
+sudo ./hardhat.sh --fix --module ssh</pre><button type="button" hidden>Copy</button></div><p>For Red Hat Enterprise Linux 8 and 9, CentOS Stream, Rocky Linux and AlmaLinux. The log and the report go to <code>/var/log/hardhat</code>.</p></div></section>
+  <section class="s wrap two"><h2>Before you rely on it</h2><ul class="limits"><li><code dir="ltr">sshd_config</code>, <code dir="ltr">login.defs</code>, <code dir="ltr">limits.conf</code>, <code dir="ltr">dnf.conf</code> and the SELinux file are copied before their first change. Services, permissions and kernel settings are not, so try it on a test machine first.</li><li>What a <code dir="ltr">Match</code> block changes for some users of sshd is not looked at.</li><li>A filesystem or a protocol passes when it is not loaded, which is not the same as blocked.</li><li>The section numbers are those of the RHEL 9 Benchmark, version 2.0.0. They are different for release 8.</li><li>A high score is not a certificate of compliance.</li></ul></section>
+  <section class="s wrap two"><h2>In the book</h2><p>My textbook, <a href="https://cyberingulf.3li.info/">Cybersecurity in the Gulf</a>, sets out the secure settings of a Linux server in these same eleven parts. When the benchmark changes a value, the script changes first, and the book after it if it names that setting.</p></section>
 </main>
-
-<footer class="foot">
-  <div class="wrap">
-    <p>The section numbers are those of the CIS Red Hat Enterprise Linux 9 Benchmark, version 2.0.0, and are different for release 8. Use HardHat only on systems you own or have written permission to test. The results are not a certificate of compliance.</p>
-    <p>By <a href="https://3li.info" rel="author">Ali AlEnezi</a>, under the MIT licence.</p>
-  </div>
-</footer>
-
-<script>
-// Shows docs/sample.txt, which is what tests/run.sh --sample prints: the real script on an invented server.
-(function () {
-  'use strict';
-  var WORD = { FAIL: 'Failed', WARN: 'Warning', PASS: 'Passed', SKIP: 'Skipped' };
-  var mods = document.getElementById('mods'), shown = document.getElementById('shown');
-  var el = function (tag, text, cls) { var n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
-  var count = function (m, s) { return m.rows.filter(function (r) { return r[0] === s; }).length; };
-
-  function read(text) {
-    var list = [], now = null;
-    text.split('\n').forEach(function (line) {
-      var h = /^\d+\. (.+), CIS (.+)$/.exec(line), r = /^ {2}\[(PASS|FAIL|WARN|SKIP)\] (?:CIS ([\d.x+]+)|NIST): (.+)$/.exec(line);
-      if (h) list.push(now = { name: h[1], part: h[2], rows: [] });
-      else if (r && now) now.rows.push([r[1], r[2] ? r[2].replace(/\.x$/, '') : '', r[3]]);
-    });
-    return list;
-  }
-
-  function show(list, i, focus) {
-    var m = list[i];
-    [].forEach.call(mods.children, function (b, k) { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; if (focus && k === i) b.focus(); });
-    shown.textContent = '';
-    shown.append(el('h3', m.name), el('p', (/ (to|and) /.test(m.part) ? 'Sections ' : 'Section ') + m.part + ' of the CIS Benchmark, ' + m.rows.length + ' results'));
-    var ol = el('ol'); ol.setAttribute('aria-label', 'Results of ' + m.name);
-    m.rows.forEach(function (r) { var li = el('li'); li.append(el('span', WORD[r[0]], r[0]), el('span', r[1]), el('span', r[2])); ol.append(li); });
-    shown.append(ol);
-  }
-
-  fetch('sample.txt').then(function (r) { return r.text(); }).then(function (text) {
-    var list = read(text), sum = { FAIL: 0, WARN: 0, PASS: 0, SKIP: 0 };
-    list.forEach(function (m, i) {
-      var f = count(m, 'FAIL'), w = count(m, 'WARN'), b = el('button');
-      Object.keys(sum).forEach(function (s) { sum[s] += count(m, s); });
-      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'shown');
-      b.append(el('span', m.name), el('span', f ? f + ' failed' : w ? w + (w === 1 ? ' warning' : ' warnings') : 'all passed'));
-      b.addEventListener('click', function () { show(list, i); });
-      mods.append(b);
-    });
-    mods.addEventListener('keydown', function (e) {
-      var i = [].indexOf.call(mods.children, document.activeElement), n = list.length;
-      var to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
-      if (i < 0 || to === undefined) return;
-      e.preventDefault(); show(list, (to + n) % n, true);
-    });
-    document.getElementById('sum').textContent = 'The output of the script on an invented server: ' + sum.PASS + ' passed, ' + sum.FAIL + ' failed, ' + sum.WARN + ' warnings, ' + sum.SKIP + ' skipped.';
-    show(list, 5);
-  });
-})();
-</script>
-<!-- guide -->
-<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
-  <div class="sq-in">
-    <img src="about/mark.svg" width="52" height="52" alt="">
-    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
-    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">HardHat عمل مستقل لعلي العنزي ولا يمثل Red Hat ولا مركز أمن الإنترنت (CIS)، ولا يستخدم إلا على أنظمة تملكها أو معك إذن مكتوب بفحصها، وخيار fix يغير إعدادات النظام فجربه على خادم اختبار أولا، والنتيجة ليست شهادة التزام.</span><span data-l="en" lang="en" dir="ltr">HardHat is independent work by Ali AlEnezi and represents neither Red Hat nor the Center for Internet Security. Use it only on systems you own or have written permission to test. The fix option changes the system, so try it on a test server first. A result is not a certificate of compliance.</span></p>
-    <div class="sq-go">
-      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
-      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
-      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
-    </div>
-  </div>
-</dialog>
-<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
-  <div class="sq-ring" aria-hidden="true"></div>
-  <div class="sq-card">
-    <p class="sq-n"></p>
-    <div aria-live="polite">
-      <div class="sq-step" data-at=".first" hidden><h2><span data-l="ar" lang="ar" dir="rtl">البداية</span><span data-l="en" lang="en" dir="ltr">Where to start</span></h2><p><span data-l="ar" lang="ar" dir="rtl">خذ البرنامج وابدأ بالفحص وحده، فهو لا يغير شيئا في الخادم.</span><span data-l="en" lang="en" dir="ltr">Take the script and begin with an audit. It changes nothing on the server.</span></p></div>
-      <div class="sq-step" data-at="#mods" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأبواب</span><span data-l="en" lang="en" dir="ltr">The modules</span></h2><p><span data-l="ar" lang="ar" dir="rtl">أحد عشر بابا وأمام كل باب عدد ما لم ينجح فيه، واختر بابا لترى نتائجه.</span><span data-l="en" lang="en" dir="ltr">Eleven modules, each with the number of checks that failed. Choose one to read its results.</span></p></div>
-      <div class="sq-step" data-at="#shown" hidden><h2><span data-l="ar" lang="ar" dir="rtl">النتائج</span><span data-l="en" lang="en" dir="ltr">The results</span></h2><p><span data-l="ar" lang="ar" dir="rtl">في كل سطر نتيجة ورقمها في معيار CIS والقيمة التي وجدت، والخادم هنا مختلق.</span><span data-l="en" lang="en" dir="ltr">Each line has the result, its number in the CIS Benchmark and the value found. The server is an invented one.</span></p></div>
-      <div class="sq-step" data-at="#fix table" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ما يتغير</span><span data-l="en" lang="en" dir="ltr">What changes</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ما يفعله خيار fix في كل باب، وما ينبغي أن تحسب حسابه قبل تشغيله.</span><span data-l="en" lang="en" dir="ltr">What --fix does in each part, and what to think of before you run it.</span></p></div>
-      <div class="sq-step" data-at="#run dl" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Running it</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الأوامر بترتيبها: الفحص، ثم التجربة بلا تغيير، ثم معالجة الأبواب واحدا بعد آخر.</span><span data-l="en" lang="en" dir="ltr">The commands in their order: audit, dry run, then one module at a time.</span></p></div>
-    </div>
-    <div class="sq-go">
-      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
-      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
-      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
-    </div>
-  </div>
-</dialog>
-<script src="about/guide.js" data-key="hardhat-notice" defer></script>
-<!-- /guide -->
+<footer class="foot"><div class="wrap"><div><p>HardHat is the work of <a href="https://3li.info">Ali AlEnezi</a>, a senior security architect in Kuwait. It represents neither Red Hat nor the Center for Internet Security.</p><p>Use it on systems you own or may test.</p></div><ul><li><a href="https://github.com/SiteQ8/HardHat">Code on GitHub</a></li><li><a href="https://github.3li.info/">My other tools</a></li></ul></div></footer>
+<!-- notice -->
+<dialog class="note" id="note" aria-labelledby="note-h"><h2 id="note-h">Disclaimer</h2><p>HardHat is independent work by Ali AlEnezi and represents neither Red Hat nor the Center for Internet Security. Use it only on systems you own or have written permission to test. The fix option changes the system, so try it on a test server first. A result is not a certificate of compliance.</p><button type="button" autofocus>Continue</button></dialog>
+<!-- /notice -->
 </body>
 </html>

@@ -812,13 +812,13 @@ generate_report() {
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HardHat report, $(hostname)</title>
 <style>
-body{max-width:960px;margin:0 auto;padding:40px 24px;background:#fff;color:#231616;font:16px/1.6 system-ui,sans-serif}
-h1{margin:0 0 4px;font-size:28px}h2{margin:36px 0 12px;font-size:19px}p{margin:0;color:#6b5a58}
-dl{display:grid;grid-template-columns:repeat(6,1fr);margin:28px 0 0;border:1px solid #ddd2cf}
-dl div{padding:12px 16px;border-inline-end:1px solid #ddd2cf}dl div:last-child{border:0}dt{color:#6b5a58;font-size:14px}dd{margin:0;font-size:24px;font-weight:600}
-.f{color:#a51d1d}.p{color:#1f6b3a}.w{color:#8a5a00}
-pre{margin:0;padding:20px;border:1px solid #ddd2cf;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-@media (max-width:640px){body{padding:24px 16px}dl{grid-template-columns:repeat(3,1fr)}dl div{padding:10px 12px}dl div:nth-child(3){border-inline-end:0}dl div:nth-child(-n+3){border-bottom:1px solid #ddd2cf}pre{padding:14px;font-size:12px}}
+body{max-width:960px;margin:0 auto;padding:40px 24px;background:#fff;color:#10161c;font:16px/1.6 system-ui,sans-serif}
+h1{margin:0 0 4px;font-size:28px}h2{margin:36px 0 12px;font-size:19px}p{margin:0;color:#47535f}
+dl{display:grid;grid-template-columns:repeat(6,1fr);margin:28px 0 0;border:1px solid #d7dde3}
+dl div{padding:12px 16px;border-inline-end:1px solid #d7dde3}dl div:last-child{border:0}dt{color:#47535f;font-size:14px}dd{margin:0;font-size:24px;font-weight:600}
+.f{color:#a8241b}.p{color:#1b6847}.w{color:#80580d}
+pre{margin:0;padding:20px;border:1px solid #d7dde3;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:640px){body{padding:24px 16px}dl{grid-template-columns:repeat(3,1fr)}dl div{padding:10px 12px}dl div:nth-child(3){border-inline-end:0}dl div:nth-child(-n+3){border-bottom:1px solid #d7dde3}pre{padding:14px;font-size:12px}}
 </style></head>
 <body><h1>HardHat report</h1>
 <p>$(hostname), release ${RHEL_VERSION}, profile ${PROFILE}, $(date)</p>
